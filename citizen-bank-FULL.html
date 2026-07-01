@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Citizen Bank</title>
+<!--
+╔══════════════════════════════════════════════════════════════╗
+║           CITIZEN BANK — FULL SOURCE CODE GUIDE             ║
+║         For VSCode Editing & Admin Control                  ║
+╠══════════════════════════════════════════════════════════════╣
+║                                                              ║
+║  HOW TO EDIT THIS FILE IN VSCODE:                           ║
+║  1. Open VSCode                                              ║
+║  2. File > Open File > select this citizen-bank.html        ║
+║  3. Make your changes in the <script> section below         ║
+║  4. Save (Ctrl+S / Cmd+S)                                   ║
+║  5. Open the file in Chrome to test                         ║
+║  6. Drag to netlify.com/drop to redeploy                    ║
+║                                                              ║
+║  KEY SECTIONS TO FIND (Ctrl+F to search):                   ║
+║                                                              ║
+║  🎨 COLORS/THEME    → search: "const LIGHT"                 ║
+║     Change bg, purple, green, red, gold colors              ║
+║                                                              ║
+║  👤 USER ACCOUNTS   → search: "const USERS"                 ║
+║     Add/remove user login credentials                       ║
+║                                                              ║
+║  🔐 ADMIN LOGIN     → search: "ADMIN_U"                     ║
+║     Change admin username and password                      ║
+║                                                              ║
+║  👩 PROFILE DATA    → search: "const PROFILE_INIT"          ║
+║     Change Sally Johnson name, address, phone, email        ║
+║                                                              ║
+║  💰 ACCOUNT BALANCES → search: "const INIT_ACCTS"           ║
+║     Change starting balance, account numbers, colors        ║
+║                                                              ║
+║  📋 TRANSACTIONS    → search: "const INIT_TXN"              ║
+║     Add/remove starting transactions shown on home page     ║
+║                                                              ║
+║  ₿  BITCOIN DATA   → search: "const BTC"                   ║
+║     Edit Bitcoin deposit history entries                    ║
+║                                                              ║
+║  🏦 BANK NAME       → search: "Citizen Bank"                ║
+║     Replace all "Citizen Bank" with your bank name         ║
+║                                                              ║
+║  🔑 CREDENTIALS:                                             ║
+║     User 1:  sally.johnson / Citizen@2026                   ║
+║     User 2:  demo / demo                                    ║
+║     Admin:   admin / CitizenAdmin@2026                      ║
+║                                                              ║
+║  📱 TO ADD NEW SCREENS:                                      ║
+║     Find "MODALS" comment and add a new modal block         ║
+║                                                              ║
+║  🚫 TO DISABLE A FEATURE:                                    ║
+║     Find the button/section and add: style={{display:"none"}}║
+║                                                              ║
+║  💳 TO CHANGE PAYPAL COLOR:                                  ║
+║     Search: "paypal:" and change the hex color              ║
+║                                                              ║
+╚══════════════════════════════════════════════════════════════╝
+-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+/* ─── GLOBAL STYLES ───────────────────────────────────────────
+   To change fonts: edit font-family below
+   To change scrollbar: edit ::-webkit-scrollbar
+────────────────────────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+input,select,textarea,button{font-family:inherit;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#9ca3af;border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CITIZEN BANK — REACT APPLICATION CODE
+     
+     STRUCTURE:
+     1. THEME COLORS (LIGHT / DARK)      ← line ~20
+     2. HELPER FUNCTIONS                 ← line ~30
+     3. USER CREDENTIALS                 ← line ~35
+     4. BITCOIN TRANSACTIONS             ← line ~40
+     5. INITIAL ACCOUNTS                 ← line ~55
+     6. INITIAL TRANSACTIONS             ← line ~60
+     7. PROFILE DATA (Sally Johnson)     ← line ~75
+     8. SHARED UI COMPONENTS             ← line ~85
+     9. ADMIN PANEL                      ← inside App()
+     10. AUTH SCREENS (Login / Signup)   ← inside App()
+     11. MAIN APP + ALL MODALS           ← inside App()
+════════════════════════════════════════════════════════════ -->
+<script type="text/babel">
+const { useState } = React;
+
+const LIGHT = {
+  bg: "#F4FFDD", surface: "#EEFAC8", card: "#DFF2A0", border: "#B8DC6A",
+  purple: "#6C35DE", purpleDark: "#4C1D95", purpleLight: "#A78BFA",
+  green: "#16A34A", red: "#DC2626", gold: "#D97706", paypal: "#003087",
+  text: "#1A2D00", textSec: "#3D6010", textMut: "#6B8C30",
+  white: "#fff", overlay: "rgba(20,40,0,0.75)",
+  errBg: "#FEF2F2", errBd: "#FECACA", errTx: "#DC2626",
+  okBg: "#F0FDF4", okBd: "#86EFAC", okTx: "#166534",
+  shadow: "rgba(108,53,222,0.32)", nav: "#EEFAC8", header: "#EEFAC8",
+};
+const DARK = {
+  bg: "#0D0D14", surface: "#14131F", card: "#1C1A2E", border: "#2E2852",
+  purple: "#7C3AED", purpleDark: "#4C1D95", purpleLight: "#A78BFA",
+  green: "#22C55E", red: "#F87171", gold: "#FBBF24", paypal: "#009CDE",
+  text: "#F0EEFF", textSec: "#A88FD4", textMut: "#6B5E8A",
+  white: "#fff", overlay: "rgba(0,0,0,0.85)",
+  errBg: "#2A0A0A", errBd: "#7F1D1D", errTx: "#F87171",
+  okBg: "#052E16", okBd: "#166534", okTx: "#86EFAC",
+  shadow: "rgba(124,58,237,0.4)", nav: "#14131F", header: "#14131F",
+};
+
+const fmt = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
+const genRef = (pre) => pre + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+const todayStr = () => new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+const USERS = [
+  { username: "sally.johnson", password: "Citizen@2026", name: "Sally Johnson", initials: "SJ" },
+  { username: "demo", password: "demo", name: "Demo User", initials: "DU" },
+];
+const ADMIN_U = "admin", ADMIN_P = "CitizenAdmin@2026";
+
+const BTC = [
+  { id: "b1", name: "Bitcoin Deposit — Coinbase", type: "credit", amount: 52400, date: "Jun 10, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 1.2 BTC @ $43,666", ref: genRef("CB"), status: "completed", from: "Coinbase Exchange", to: "Savings ••••9034" },
+  { id: "b2", name: "Bitcoin Deposit — Binance", type: "credit", amount: 38200, date: "May 28, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.89 BTC @ $42,921", ref: genRef("BN"), status: "completed", from: "Binance Exchange", to: "Savings ••••9034" },
+  { id: "b3", name: "Bitcoin Deposit — Kraken", type: "credit", amount: 29800, date: "May 14, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.71 BTC @ $41,971", ref: genRef("KR"), status: "completed", from: "Kraken Exchange", to: "Savings ••••9034" },
+  { id: "b4", name: "Bitcoin Deposit — Coinbase", type: "credit", amount: 21600, date: "Apr 30, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.52 BTC @ $41,538", ref: genRef("CB"), status: "completed", from: "Coinbase Exchange", to: "Savings ••••9034" },
+  { id: "b5", name: "Bitcoin Deposit — Crypto.com", type: "credit", amount: 18000, date: "Apr 15, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.44 BTC @ $40,909", ref: genRef("CC"), status: "completed", from: "Crypto.com", to: "Savings ••••9034" },
+  { id: "b6", name: "Bitcoin Deposit — Binance", type: "credit", amount: 14200, date: "Mar 22, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.35 BTC @ $40,571", ref: genRef("BN"), status: "completed", from: "Binance Exchange", to: "Savings ••••9034" },
+  { id: "b7", name: "Bitcoin Deposit — Coinbase", type: "credit", amount: 11800, date: "Mar 8, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.29 BTC @ $40,689", ref: genRef("CB"), status: "completed", from: "Coinbase Exchange", to: "Savings ••••9034" },
+  { id: "b8", name: "Bitcoin Deposit — Kraken", type: "credit", amount: 9600, date: "Feb 20, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.24 BTC @ $40,000", ref: genRef("KR"), status: "completed", from: "Kraken Exchange", to: "Savings ••••9034" },
+  { id: "b9", name: "Bitcoin Deposit — Cash App", type: "credit", amount: 3000, date: "Feb 5, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.075 BTC @ $40,000", ref: genRef("CA"), status: "completed", from: "Cash App", to: "Savings ••••9034" },
+  { id: "b10", name: "Bitcoin Deposit — Coinbase", type: "credit", amount: 1400, date: "Jan 18, 2026", cat: "Crypto", icon: "₿", note: "BTC sale: 0.035 BTC @ $40,000", ref: genRef("CB"), status: "completed", from: "Coinbase Exchange", to: "Savings ••••9034" },
+];
+const BTC_TOTAL = BTC.reduce((s, t) => s + t.amount, 0);
+
+const INIT_ACCTS = [
+  { id: 1, label: "Checking", number: "••••4821", balance: 12845.75, color: ["#6C35DE", "#2D1472"], apy: null },
+  { id: 2, label: "Savings", number: "••••9034", balance: 37500 + BTC_TOTAL, color: ["#4338CA", "#1E1B4B"], apy: "4.75%" },
+];
+
+const INIT_TXN = [
+  { id: 1, name: "Direct Deposit – Arkansas DHS", type: "credit", amount: 4500, date: "Jun 24, 2026", cat: "Income", icon: "💼", ref: genRef("DD"), status: "completed", from: "Arkansas DHS", to: "Checking ••••4821", note: "Bi-weekly salary" },
+  { id: 2, name: "Kroger – Little Rock", type: "debit", amount: 187, date: "Jun 23, 2026", cat: "Groceries", icon: "🛒", ref: genRef("POS"), status: "completed", from: "Checking ••••4821", to: "Kroger #4821", note: "" },
+  { id: 3, name: "Netflix", type: "debit", amount: 22.99, date: "Jun 22, 2026", cat: "Entertainment", icon: "🎬", ref: genRef("SUB"), status: "completed", from: "Checking ••••4821", to: "Netflix Inc.", note: "Monthly subscription" },
+  { id: 4, name: "Zelle from Mike Torres", type: "credit", amount: 250, date: "Jun 21, 2026", cat: "Transfer", icon: "↩", ref: genRef("ZL"), status: "completed", from: "Mike Torres", to: "Checking ••••4821", note: "Dinner split" },
+  { id: 5, name: "Entergy Arkansas Bill", type: "debit", amount: 134.50, date: "Jun 20, 2026", cat: "Utilities", icon: "⚡", ref: genRef("BP"), status: "completed", from: "Checking ••••4821", to: "Entergy Arkansas", note: "" },
+  { id: 6, name: "Murphy USA Gas Station", type: "debit", amount: 68.20, date: "Jun 19, 2026", cat: "Gas", icon: "⛽", ref: genRef("POS"), status: "completed", from: "Checking ••••4821", to: "Murphy USA #217", note: "" },
+  { id: 7, name: "Amazon.com", type: "debit", amount: 53.41, date: "Jun 18, 2026", cat: "Shopping", icon: "📦", ref: genRef("AMZ"), status: "completed", from: "Checking ••••4821", to: "Amazon.com", note: "" },
+  { id: 8, name: "Starbucks – Markham St", type: "debit", amount: 7.85, date: "Jun 17, 2026", cat: "Food", icon: "☕", ref: genRef("POS"), status: "completed", from: "Checking ••••4821", to: "Starbucks #8842", note: "" },
+  ...BTC,
+];
+
+const PROFILE_INIT = {
+  firstName: "Sally", lastName: "Johnson", fullName: "Sally Johnson", initials: "SJ",
+  email: "sally.johnson@gmail.com", phone: "(501) 374-8823", dob: "March 14, 1988",
+  ssn: "•••-••-6712", address: "2847 Magnolia Creek Rd", city: "Little Rock",
+  state: "AR", zip: "72205", memberSince: "February 3, 2019",
+  branch: "Citizen Bank – Little Rock Branch", routing: "082900872",
+  creditScore: 764, memberTier: "Gold Member",
+};
+
+// ── Shared UI ───────────────────────────────────────────────────
+const Lbl = ({ C, children }) => (
+  <label style={{ fontSize: 12, color: C.textSec, fontWeight: 700, display: "block", marginBottom: 6 }}>{children}</label>
+);
+const Inp = ({ C, value, onChange, placeholder, type = "text", readOnly = false }) => (
+  <input value={value} onChange={onChange} placeholder={placeholder} type={type} readOnly={readOnly}
+    style={{ width: "100%", background: readOnly ? C.surface : C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: "11px 13px", color: C.text, fontSize: 13, boxSizing: "border-box", outline: "none" }} />
+);
+const Field = ({ C, label, value, onChange, placeholder, type, readOnly }) => (
+  <div style={{ marginBottom: 13 }}>
+    <Lbl C={C}>{label}</Lbl>
+    <Inp C={C} value={value} onChange={onChange} placeholder={placeholder} type={type} readOnly={readOnly} />
+  </div>
+);
+const Sel = ({ C, label, value, onChange, options }) => (
+  <div style={{ marginBottom: 13 }}>
+    <Lbl C={C}>{label}</Lbl>
+    <select value={value} onChange={onChange} style={{ width: "100%", background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: "11px 13px", color: C.text, fontSize: 13, outline: "none" }}>
+      {options.map(o => <option key={o.value || o} value={o.value || o}>{o.label || o}</option>)}
+    </select>
+  </div>
+);
+const PBtn = ({ C, onClick, children, disabled, col }) => (
+  <button onClick={onClick} disabled={disabled}
+    style={{ width: "100%", background: col || `linear-gradient(135deg,${C.purple},${C.purpleDark})`, border: "none", borderRadius: 13, padding: "13px", color: C.white, fontSize: 13, fontWeight: 800, cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.7 : 1, boxShadow: `0 4px 16px ${C.shadow}` }}>
+    {children}
+  </button>
+);
+const OBtn = ({ C, onClick, children }) => (
+  <button onClick={onClick} style={{ width: "100%", background: "transparent", border: `2px solid ${C.purple}`, borderRadius: 13, padding: "12px", color: C.purple, fontSize: 13, fontWeight: 800, cursor: "pointer" }}>
+    {children}
+  </button>
+);
+const Bdg = ({ C, children, col }) => (
+  <span style={{ background: `${col || C.purple}22`, color: col || C.purple, fontSize: 9, fontWeight: 800, borderRadius: 20, padding: "2px 8px", border: `1px solid ${col || C.purple}44`, whiteSpace: "nowrap" }}>{children}</span>
+);
+const Tog = ({ C, on, onToggle, label, sub }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 12, background: C.card, borderRadius: 13, padding: 13, marginBottom: 9, border: `1.5px solid ${C.border}` }}>
+    <div style={{ flex: 1 }}>
+      <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: C.text }}>{label}</p>
+      {sub && <p style={{ margin: "2px 0 0", fontSize: 11, color: C.textMut }}>{sub}</p>}
+    </div>
+    <div onClick={onToggle} style={{ width: 44, height: 24, borderRadius: 12, cursor: "pointer", background: on ? C.purple : C.border, position: "relative", transition: "background 0.2s", flexShrink: 0 }}>
+      <div style={{ position: "absolute", top: 2, left: on ? 20 : 2, width: 20, height: 20, borderRadius: "50%", background: C.white, transition: "left 0.2s", boxShadow: "0 1px 4px rgba(0,0,0,0.2)" }} />
+    </div>
+  </div>
+);
+const DRow = ({ C, label, value, hi, last }) => (
+  <div style={{ display: "flex", justifyContent: "space-between", padding: "9px 0", borderBottom: last ? "none" : `1px solid ${C.border}` }}>
+    <span style={{ color: C.textMut, fontSize: 12 }}>{label}</span>
+    <span style={{ fontWeight: 700, fontSize: 12, color: hi ? C.purple : C.text, textAlign: "right", maxWidth: "60%" }}>{value}</span>
+  </div>
+);
+const ErrBox = ({ C, msg }) => msg ? (
+  <div style={{ background: C.errBg, border: `1.5px solid ${C.errBd}`, borderRadius: 11, padding: "10px 14px", marginBottom: 13, fontSize: 12, color: C.errTx, display: "flex", gap: 8 }}>⚠ {msg}</div>
+) : null;
+const OkBox = ({ C, msg }) => msg ? (
+  <div style={{ background: C.okBg, border: `1.5px solid ${C.okBd}`, borderRadius: 11, padding: "10px 14px", marginBottom: 13, fontSize: 12, color: C.okTx, display: "flex", gap: 8 }}>✅ {msg}</div>
+) : null;
+
+// ── Modal shell ─────────────────────────────────────────────────
+const Mdl = ({ C, title, onClose, children }) => (
+  <div style={{ position: "fixed", inset: 0, background: C.overlay, display: "flex", alignItems: "flex-end", zIndex: 400 }}
+    onClick={e => e.target === e.currentTarget && onClose()}>
+    <div style={{ width: "100%", maxWidth: 430, margin: "0 auto", background: C.surface, borderRadius: "22px 22px 0 0", padding: "22px 20px 44px", border: `1.5px solid ${C.border}`, maxHeight: "91vh", overflowY: "auto" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.text }}>{title}</h3>
+        <button onClick={onClose} style={{ background: C.card, border: `1px solid ${C.border}`, color: C.text, borderRadius: 8, padding: "3px 10px", cursor: "pointer", fontSize: 13 }}>✕</button>
+      </div>
+      {children}
+    </div>
+  </div>
+);
+
+// ── Success screen ──────────────────────────────────────────────
+const OkScreen = ({ C, icon = "✅", title, sub, ref_, onDone }) => (
+  <div style={{ textAlign: "center", padding: "20px 0 8px" }}>
+    <div style={{ width: 76, height: 76, borderRadius: "50%", background: "linear-gradient(135deg,#16A34A,#14532D)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "0 auto 14px", boxShadow: "0 8px 24px rgba(22,163,74,0.4)" }}>{icon}</div>
+    <h3 style={{ margin: "0 0 6px", fontSize: 19, fontWeight: 900, color: C.text }}>{title}</h3>
+    <p style={{ margin: "0 0 4px", color: C.textMut, fontSize: 13 }}>{sub}</p>
+    {ref_ && <p style={{ margin: "0 0 20px", fontSize: 11, color: C.purple, fontWeight: 700 }}>Ref: {ref_}</p>}
+    <PBtn C={C} onClick={onDone}>Done</PBtn>
+  </div>
+);
+
+// ── Receipt modal ───────────────────────────────────────────────
+const Receipt = ({ C, tx, onClose, showBal }) => {
+  const sc = tx.status === "pending" ? C.gold : tx.status === "completed" ? C.green : C.red;
+  const si = tx.status === "pending" ? "⏳" : tx.status === "completed" ? "✅" : "❌";
+  return (
+    <Mdl C={C} title="Transaction Receipt" onClose={onClose}>
+      <div style={{ background: tx.type === "credit" ? "linear-gradient(135deg,#14532D,#16A34A)" : `linear-gradient(135deg,${C.purpleDark},${C.purple})`, borderRadius: 16, padding: "18px 18px 14px", marginBottom: 14, textAlign: "center" }}>
+        <div style={{ fontSize: 32, marginBottom: 4 }}>{tx.icon}</div>
+        <p style={{ margin: "0 0 2px", fontSize: 10, color: "rgba(255,255,255,0.65)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>{tx.cat}</p>
+        <p style={{ margin: "0 0 6px", fontSize: 28, fontWeight: 900, color: C.white }}>{tx.type === "credit" ? "+" : "-"}{showBal ? fmt(tx.amount) : "••••••"}</p>
+        <span style={{ background: "rgba(255,255,255,0.15)", borderRadius: 20, padding: "3px 12px", fontSize: 11, fontWeight: 700, color: C.white }}>{si} {tx.status.toUpperCase()}</span>
+      </div>
+      <div style={{ background: C.card, borderRadius: 14, padding: "4px 14px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+        <DRow C={C} label="Description" value={tx.name} />
+        <DRow C={C} label="Date" value={tx.date} />
+        <DRow C={C} label="From" value={tx.from || "—"} />
+        <DRow C={C} label="To" value={tx.to || "—"} />
+        {tx.note && <DRow C={C} label="Note" value={tx.note} />}
+        <DRow C={C} label="Reference #" value={tx.ref} hi />
+        <DRow C={C} label="Category" value={tx.cat} />
+        <DRow C={C} label="Status" value={<span style={{ color: sc, fontWeight: 800 }}>{si} {tx.status}</span>} />
+        <DRow C={C} label="Amount" value={<span style={{ color: tx.type === "credit" ? C.green : C.text, fontWeight: 900 }}>{tx.type === "credit" ? "+" : "-"}{showBal ? fmt(tx.amount) : "••••••"}</span>} last />
+      </div>
+      <div style={{ textAlign: "center", marginBottom: 14 }}>
+        <p style={{ margin: 0, fontSize: 11, color: C.textMut }}>🏛 Citizen Bank · Member FDIC</p>
+        <p style={{ margin: "2px 0 0", fontSize: 10, color: C.textMut }}>Official Receipt · {todayStr()}</p>
+      </div>
+      <PBtn C={C} onClick={onClose}>Close Receipt</PBtn>
+    </Mdl>
+  );
+};
+
+// ── Tx card ─────────────────────────────────────────────────────
+const TxRow = ({ C, tx, showBal, onTap }) => (
+  <div onClick={() => onTap(tx)} style={{ display: "flex", alignItems: "center", gap: 11, background: C.card, borderRadius: 13, padding: "11px 13px", marginBottom: 7, border: `1.5px solid ${tx.status === "pending" ? C.gold : C.border}`, cursor: "pointer", position: "relative" }}>
+    {tx.status === "pending" && <span style={{ position: "absolute", top: 6, right: 8, background: `${C.gold}22`, border: `1px solid ${C.gold}`, borderRadius: 8, padding: "1px 6px", fontSize: 8, fontWeight: 800, color: C.gold }}>PENDING</span>}
+    <div style={{ width: 40, height: 40, borderRadius: 12, background: tx.cat === "Crypto" ? "linear-gradient(135deg,#92400E,#78350F)" : C.surface, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17, flexShrink: 0 }}>{tx.icon}</div>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <p style={{ margin: 0, fontWeight: 700, fontSize: 12, color: C.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tx.name}</p>
+      <p style={{ margin: "2px 0 0", fontSize: 10, color: C.textMut }}>{tx.cat} · {tx.date.split(",")[0]}</p>
+      {tx.note && <p style={{ margin: "1px 0 0", fontSize: 9, color: C.purple, fontWeight: 600 }}>{tx.note}</p>}
+    </div>
+    <div style={{ textAlign: "right", flexShrink: 0 }}>
+      <p style={{ margin: 0, fontWeight: 800, fontSize: 12, color: tx.type === "credit" ? C.green : C.text }}>{tx.type === "credit" ? "+" : "-"}{showBal ? fmt(tx.amount) : "••••"}</p>
+      <p style={{ margin: "2px 0 0", fontSize: 9, color: C.textMut }}>tap receipt</p>
+    </div>
+  </div>
+);
+
+// ═══════════════════════════ MAIN APP ═══════════════════════════
+function App() {
+  const [dark, setDark] = useState(false);
+  const C = dark ? DARK : LIGHT;
+
+  // Auth
+  const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [screen, setScreen] = useState("login");
+  const [ld, setLd] = useState({ username: "", password: "" });
+  const [lerr, setLerr] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [regUsers, setRegUsers] = useState([...USERS]);
+  const [sd, setSd] = useState({ firstName: "", lastName: "", email: "", phone: "", dob: "", address: "", city: "", state: "", zip: "", username: "", password: "", confirmPw: "" });
+  const [sStep, setSStep] = useState(1);
+  const [sErr, setSErr] = useState("");
+  const [sOk, setSOk] = useState(false);
+  const [showSpw, setShowSpw] = useState(false);
+
+  // App
+  const [tab, setTab] = useState("home");
+  const [acctIdx, setAcctIdx] = useState(0);
+  const [showBal, setShowBal] = useState(true);
+  const [accts, setAccts] = useState(INIT_ACCTS);
+  const [txns, setTxns] = useState(INIT_TXN);
+  const [prof, setProf] = useState({ ...PROFILE_INIT });
+  const [notifs, setNotifs] = useState([
+    { icon: "₿", title: "Bitcoin Deposit Received", sub: "$52,400 BTC deposit credited.", time: "Jun 10", read: false },
+    { icon: "✅", title: "Transfer Completed", sub: "Your last transfer was processed.", time: "2h ago", read: false },
+    { icon: "📄", title: "Statement Ready", sub: "June 2026 statement available.", time: "1d ago", read: true },
+  ]);
+  const [modal, setModal] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+  const [cryptoOnly, setCryptoOnly] = useState(false);
+  const [sched, setSched] = useState([
+    { name: "Entergy Arkansas", date: "Jun 28", amt: 134.50, icon: "⚡" },
+    { name: "AT&T Wireless", date: "Jul 1", amt: 89.99, icon: "📱" },
+    { name: "Mortgage – WF", date: "Jul 3", amt: 1475, icon: "🏠" },
+  ]);
+
+  // Flow states
+  const [tS, setTS] = useState(1); const [tD, setTD] = useState({ from: "1", to: "", amount: "", memo: "", recvName: "", recvBank: "", recvAcct: "", recvRouting: "", transferType: "internal" }); const [tOk, setTOk] = useState(false); const [tRef, setTRef] = useState("");
+  const [zS, setZS] = useState(1); const [zD, setZD] = useState({ recipient: "", amount: "", note: "" }); const [zOk, setZOk] = useState(false);
+  const [bS, setBS] = useState(1); const [bD, setBD] = useState({ biller: "", acctNum: "", amount: "" }); const [bOk, setBOk] = useState(false);
+  const [dS, setDS] = useState(1); const [dD, setDD] = useState({ acct: "1", amount: "", desc: "" }); const [dOk, setDOk] = useState(false);
+  const [pS, setPS] = useState(1); const [pD, setPD] = useState({ email: "", amount: "", note: "" }); const [pOk, setPOk] = useState(false); const [pRef, setPRef] = useState("");
+  const [wOk, setWOk] = useState(false); const [wD, setWD] = useState({ name: "", bank: "", routing: "", acct: "", amount: "", memo: "" });
+  const [oS, setOS] = useState(1); const [oD, setOD] = useState({ type: "", fund: "500" }); const [oOk, setOOk] = useState(false);
+  const [profEdit, setProfEdit] = useState(false); const [profSaved, setProfSaved] = useState(false);
+  const [secOk, setSecOk] = useState(false); const [secD, setSecD] = useState({ o: "", n: "", c: "" });
+  const [twoFA, setTwoFA] = useState(true); const [bio, setBio] = useState(true);
+  const [alerts, setAlerts] = useState({ txn: true, bal: true, login: true, promo: false, stmt: true });
+  const [suppMsg, setSuppMsg] = useState(""); const [suppOk, setSuppOk] = useState(false);
+  const [stmtD, setStmtD] = useState(null);
+
+  // Admin
+  const [adTab, setAdTab] = useState("balance");
+  const [adAdd, setAdAdd] = useState({ acct: "1", amount: "", desc: "", type: "credit" });
+  const [adOk, setAdOk] = useState("");
+  const [holdSel, setHoldSel] = useState("");
+
+  const unread = notifs.filter(n => !n.read).length;
+  const curAcct = accts[Math.min(acctIdx, accts.length - 1)];
+
+  const closeModal = () => {
+    setModal(null);
+    setTS(1); setTOk(false); setTD({ from: "1", to: "", amount: "", memo: "", recvName: "", recvBank: "", recvAcct: "", recvRouting: "", transferType: "internal" });
+    setZS(1); setZOk(false);
+    setBS(1); setBOk(false); setDS(1); setDOk(false);
+    setPS(1); setPOk(false); setWOk(false);
+    setOS(1); setOOk(false); setProfEdit(false); setProfSaved(false);
+    setSecOk(false); setSecD({ o: "", n: "", c: "" }); setSuppOk(false); setStmtD(null);
+  };
+
+  // Auth handlers
+  const doLogin = () => {
+    if (!ld.username || !ld.password) { setLerr("Please enter username and password."); return; }
+    if (ld.username.trim() === ADMIN_U && ld.password === ADMIN_P) { setIsAdmin(true); setUser({ name: "Admin", initials: "AD" }); return; }
+    setLoading(true); setLerr("");
+    setTimeout(() => {
+      const f = regUsers.find(u => u.username === ld.username.trim().toLowerCase() && u.password === ld.password);
+      setLoading(false);
+      if (f) setUser(f); else setLerr("Incorrect username or password. Please try again.");
+    }, 1000);
+  };
+  const doLogout = () => { setUser(null); setIsAdmin(false); setLd({ username: "", password: "" }); setLerr(""); setTab("home"); setScreen("login"); };
+  const doSignup = () => {
+    if (sStep === 1) { if (!sd.firstName || !sd.lastName || !sd.email || !sd.phone) { setSErr("Fill in all required fields."); return; } setSErr(""); setSStep(2); return; }
+    if (sStep === 2) { if (!sd.address || !sd.city || !sd.state || !sd.zip) { setSErr("Fill in address details."); return; } setSErr(""); setSStep(3); return; }
+    if (!sd.username || !sd.password || !sd.confirmPw) { setSErr("Fill in all credential fields."); return; }
+    if (sd.password !== sd.confirmPw) { setSErr("Passwords do not match."); return; }
+    if (regUsers.find(u => u.username === sd.username.trim().toLowerCase())) { setSErr("Username already taken."); return; }
+    const nu = { username: sd.username.trim().toLowerCase(), password: sd.password, name: `${sd.firstName} ${sd.lastName}`, initials: `${sd.firstName[0]}${sd.lastName[0]}`.toUpperCase() };
+    setRegUsers(p => [...p, nu]); setSOk(true);
+    setTimeout(() => { setLd({ username: nu.username, password: nu.password }); setScreen("login"); setSOk(false); setSStep(1); setSd({ firstName: "", lastName: "", email: "", phone: "", dob: "", address: "", city: "", state: "", zip: "", username: "", password: "", confirmPw: "" }); }, 2000);
+  };
+
+  // Txn helpers
+  const mkTxn = (name, type, amount, cat, icon, from, to, note = "", status = "completed") => {
+    const pre = cat === "PayPal" ? "PP" : cat === "Zelle" ? "ZL" : cat === "Transfer" ? "TR" : cat === "Wire" ? "WR" : "TXN";
+    return { id: Date.now() + Math.random(), name, type, amount, date: todayStr(), cat, icon, ref: genRef(pre), status, from, to, note };
+  };
+  const addTxn = (t) => setTxns(p => [t, ...p]);
+
+  const doTransfer = () => {
+    const amt = parseFloat(tD.amount); if (!amt) return;
+    const fa = accts.find(a => String(a.id) === tD.from);
+    if (tD.transferType === "internal") {
+      const ta = accts.find(a => String(a.id) === tD.to);
+      if (!tD.to) return;
+      setAccts(p => p.map(a => String(a.id) === tD.from ? { ...a, balance: a.balance - amt } : String(a.id) === tD.to ? { ...a, balance: a.balance + amt } : a));
+      const t = mkTxn(`Transfer to ${ta?.label}`, "debit", amt, "Transfer", "⇄", `${fa?.label} ${fa?.number}`, `${ta?.label} ${ta?.number}`, tD.memo);
+      addTxn(t); setTRef(t.ref);
+    } else {
+      if (!tD.recvName || !tD.recvBank || !tD.recvAcct) return;
+      setAccts(p => p.map(a => String(a.id) === tD.from ? { ...a, balance: a.balance - amt } : a));
+      const t = mkTxn(`Transfer to ${tD.recvName}`, "debit", amt, "Transfer", "⇄", `${fa?.label} ${fa?.number}`, `${tD.recvBank} ••••${tD.recvAcct.slice(-4)}`, tD.memo);
+      addTxn(t); setTRef(t.ref);
+    }
+    setTOk(true);
+  };
+  const doZelle = () => {
+    const amt = parseFloat(zD.amount); if (!zD.recipient || !amt) return;
+    setAccts(p => p.map(a => a.id === 1 ? { ...a, balance: a.balance - amt } : a));
+    addTxn(mkTxn(`Zelle® to ${zD.recipient}`, "debit", amt, "Zelle", "⚡", "Checking ••••4821", zD.recipient, zD.note));
+    setZOk(true);
+  };
+  const doBill = () => {
+    const amt = parseFloat(bD.amount); if (!bD.biller || !amt) return;
+    setAccts(p => p.map(a => a.id === 1 ? { ...a, balance: a.balance - amt } : a));
+    addTxn(mkTxn(`Bill: ${bD.biller}`, "debit", amt, "Bills", "📄", "Checking ••••4821", bD.biller));
+    setBOk(true);
+  };
+  const doDeposit = () => {
+    const amt = parseFloat(dD.amount); if (!amt) return;
+    const ta = accts.find(a => String(a.id) === dD.acct);
+    setAccts(p => p.map(a => String(a.id) === dD.acct ? { ...a, balance: a.balance + amt } : a));
+    addTxn(mkTxn(`Mobile Deposit${dD.desc ? ": " + dD.desc : ""}`, "credit", amt, "Deposit", "📷", "Check/External", `${ta?.label} ${ta?.number}`, dD.desc));
+    setDOk(true);
+  };
+  const doPayPal = () => {
+    const amt = parseFloat(pD.amount); if (!pD.email || !amt) return;
+    setAccts(p => p.map(a => a.id === 1 ? { ...a, balance: a.balance - amt } : a));
+    const t = mkTxn(`PayPal to ${pD.email}`, "debit", amt, "PayPal", "🅿", "Checking ••••4821", pD.email, pD.note);
+    addTxn(t); setPRef(t.ref); setPOk(true);
+  };
+  const doWire = () => {
+    const amt = parseFloat(wD.amount); if (!wD.name || !amt) return;
+    setAccts(p => p.map(a => a.id === 1 ? { ...a, balance: a.balance - amt } : a));
+    addTxn(mkTxn(`Wire to ${wD.name}`, "debit", amt, "Wire", "🏦", "Checking ••••4821", wD.name, wD.memo, "pending"));
+    setWOk(true);
+  };
+
+  // Admin
+  const doAdminAdj = () => {
+    const amt = parseFloat(adAdd.amount); if (!amt || amt <= 0) return;
+    if (adAdd.type === "credit") setAccts(p => p.map(a => String(a.id) === adAdd.acct ? { ...a, balance: a.balance + amt } : a));
+    else setAccts(p => p.map(a => String(a.id) === adAdd.acct ? { ...a, balance: a.balance - amt } : a));
+    const ta = accts.find(a => String(a.id) === adAdd.acct);
+    addTxn(mkTxn(adAdd.desc || "Admin Adjustment", adAdd.type, amt, "Admin", "🔧", "Admin Panel", `${ta?.label} ${ta?.number}`));
+    setAdOk(adAdd.type === "credit" ? `+${fmt(amt)} added to ${ta?.label}` : `-${fmt(amt)} deducted from ${ta?.label}`);
+    setTimeout(() => { setAdOk(""); setAdAdd({ acct: "1", amount: "", desc: "", type: "credit" }); }, 2500);
+  };
+  const releaseTxn = (id) => setTxns(p => p.map(t => t.id === id ? { ...t, status: "completed" } : t));
+  const holdTxn = (id) => setTxns(p => p.map(t => t.id === id ? { ...t, status: "pending" } : t));
+  const cancelTxn = (id) => {
+    const tx = txns.find(t => t.id === id);
+    if (tx && tx.type === "debit") setAccts(p => p.map(a => a.label?.toLowerCase().includes("checking") ? { ...a, balance: a.balance + tx.amount } : a));
+    setTxns(p => p.map(t => t.id === id ? { ...t, status: "cancelled" } : t));
+  };
+
+  const Logo = () => (
+    <div style={{ textAlign: "center", marginBottom: 26 }}>
+      <div style={{ width: 66, height: 66, borderRadius: 20, background: "linear-gradient(145deg,#7C3AED,#1E0A4E)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, margin: "0 auto 12px", boxShadow: "0 10px 36px rgba(108,53,222,0.5)" }}>🏛</div>
+      <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 900, color: C.text }}>Citizen Bank</h1>
+      <div style={{ display: "flex", justifyContent: "center", gap: 8 }}>
+        <span style={{ fontSize: 10, color: C.textMut, fontWeight: 600 }}>🔒 Member FDIC</span>
+        <span style={{ color: C.border }}>·</span>
+        <span style={{ fontSize: 10, color: C.textMut, fontWeight: 600 }}>Equal Housing Lender</span>
+      </div>
+    </div>
+  );
+
+  // ══ ADMIN PANEL ══
+  if (isAdmin) return (
+    <div style={{ background: dark ? "#0A0010" : "#F0E8FF", minHeight: "100vh", fontFamily: "'Inter','Segoe UI',sans-serif", color: dark ? "#F0EEFF" : "#1A0040", maxWidth: 430, margin: "0 auto" }}>
+      <div style={{ background: "linear-gradient(135deg,#4C1D95,#7C3AED)", padding: "16px 18px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div>
+          <p style={{ margin: 0, fontSize: 9, color: "rgba(255,255,255,0.6)", fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>Citizen Bank</p>
+          <h2 style={{ margin: "2px 0 0", fontSize: 16, fontWeight: 900, color: "#fff" }}>🔧 Admin Control Panel</h2>
+        </div>
+        <div style={{ display: "flex", gap: 7 }}>
+          <button onClick={() => setDark(v => !v)} style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: 9, padding: "5px 10px", color: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 700 }}>{dark ? "☀" : "🌙"}</button>
+          <button onClick={doLogout} style={{ background: "rgba(255,0,0,0.2)", border: "1px solid rgba(255,0,0,0.4)", borderRadius: 9, padding: "5px 10px", color: "#fff", cursor: "pointer", fontSize: 11, fontWeight: 700 }}>Sign Out</button>
+        </div>
+      </div>
+      <div style={{ display: "flex", background: dark ? "#14131F" : "#EDE8FF", padding: "0 14px", borderBottom: `1.5px solid ${dark ? "#2E2852" : "#C4B5FD"}` }}>
+        {[{ id: "balance", l: "💰 Balances" }, { id: "pending", l: "⏳ Pending" }, { id: "txns", l: "📋 Txns" }, { id: "users", l: "👥 Users" }].map(t => (
+          <button key={t.id} onClick={() => setAdTab(t.id)} style={{ padding: "11px 10px", border: "none", background: "none", cursor: "pointer", fontWeight: 800, fontSize: 11, color: adTab === t.id ? "#7C3AED" : dark ? "#6B5E8A" : "#6B5E8A", borderBottom: adTab === t.id ? "3px solid #7C3AED" : "3px solid transparent" }}>{t.l}</button>
+        ))}
+      </div>
+      <div style={{ padding: "14px 18px", overflowY: "auto", height: "calc(100vh - 100px)" }}>
+        {adTab === "balance" && (<>
+          <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 800 }}>Account Balances</h3>
+          {accts.map(a => (
+            <div key={a.id} style={{ background: `linear-gradient(135deg,${a.color[0]},${a.color[1]})`, borderRadius: 16, padding: "16px 18px", marginBottom: 10, boxShadow: "0 6px 18px rgba(124,58,237,0.3)" }}>
+              <p style={{ margin: "0 0 2px", fontSize: 10, color: "rgba(255,255,255,0.65)", fontWeight: 700, textTransform: "uppercase" }}>{a.label} {a.number}</p>
+              <p style={{ margin: 0, fontSize: 24, fontWeight: 900, color: "#fff" }}>{fmt(a.balance)}</p>
+            </div>
+          ))}
+          <div style={{ background: dark ? "#1C1A2E" : "#fff", borderRadius: 16, padding: 16, border: `1.5px solid ${dark ? "#2E2852" : "#C4B5FD"}`, marginTop: 6 }}>
+            <h4 style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 800 }}>💸 Adjust Balance</h4>
+            {adOk && <div style={{ background: "#F0FDF4", border: "1px solid #86EFAC", borderRadius: 10, padding: "9px 12px", marginBottom: 10, fontSize: 12, color: "#166534", fontWeight: 700 }}>✅ {adOk}</div>}
+            <Sel C={C} label="Account" value={adAdd.acct} onChange={e => setAdAdd({ ...adAdd, acct: e.target.value })} options={accts.map(a => ({ value: String(a.id), label: `${a.label} ${a.number} — ${fmt(a.balance)}` }))} />
+            <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+              {["credit", "debit"].map(t => (
+                <button key={t} onClick={() => setAdAdd({ ...adAdd, type: t })} style={{ flex: 1, padding: "9px", border: `2px solid ${adAdd.type === t ? (t === "credit" ? "#16A34A" : "#DC2626") : (dark ? "#2E2852" : "#C4B5FD")}`, borderRadius: 11, background: adAdd.type === t ? (t === "credit" ? "#16A34A22" : "#DC262622") : "transparent", color: adAdd.type === t ? (t === "credit" ? "#16A34A" : "#DC2626") : dark ? "#6B5E8A" : "#6B5E8A", cursor: "pointer", fontWeight: 800, fontSize: 12 }}>
+                  {t === "credit" ? "➕ Add" : "➖ Deduct"}
+                </button>
+              ))}
+            </div>
+            <Field C={C} label="Amount (USD)" value={adAdd.amount} onChange={e => setAdAdd({ ...adAdd, amount: e.target.value })} placeholder="0.00" type="number" />
+            <Field C={C} label="Description" value={adAdd.desc} onChange={e => setAdAdd({ ...adAdd, desc: e.target.value })} placeholder="e.g. Admin credit, fee reversal" />
+            <PBtn C={C} onClick={doAdminAdj} col={adAdd.type === "credit" ? "linear-gradient(135deg,#16A34A,#14532D)" : "linear-gradient(135deg,#DC2626,#7F1D1D)"}>{adAdd.type === "credit" ? "➕ Add Money" : "➖ Deduct Money"}</PBtn>
+          </div>
+        </>)}
+
+        {adTab === "pending" && (<>
+          <h3 style={{ margin: "0 0 6px", fontSize: 14, fontWeight: 800 }}>Pending Transactions</h3>
+          <p style={{ margin: "0 0 12px", fontSize: 11, color: dark ? "#6B5E8A" : "#6B5E8A" }}>Approve, hold, or cancel any transaction</p>
+          {txns.filter(t => t.status === "pending").length === 0 && (
+            <div style={{ textAlign: "center", padding: "36px 0", color: dark ? "#6B5E8A" : "#6B5E8A" }}>
+              <div style={{ fontSize: 36, marginBottom: 8 }}>✅</div>
+              <p style={{ fontWeight: 700, fontSize: 13 }}>No pending transactions</p>
+            </div>
+          )}
+          {txns.filter(t => t.status === "pending").map(tx => (
+            <div key={tx.id} style={{ background: dark ? "#1C1A2E" : "#fff", borderRadius: 14, padding: 14, marginBottom: 10, border: `2px solid ${C.gold}` }}>
+              <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 10 }}>
+                <div style={{ fontSize: 20 }}>{tx.icon}</div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: 0, fontWeight: 800, fontSize: 13 }}>{tx.name}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 10, color: dark ? "#6B5E8A" : "#6B5E8A" }}>{tx.date} · Ref: {tx.ref}</p>
+                </div>
+                <p style={{ margin: 0, fontWeight: 900, fontSize: 14, color: tx.type === "credit" ? C.green : C.red }}>{tx.type === "credit" ? "+" : "-"}{fmt(tx.amount)}</p>
+              </div>
+              <div style={{ display: "flex", gap: 7 }}>
+                <button onClick={() => releaseTxn(tx.id)} style={{ flex: 1, background: "linear-gradient(135deg,#16A34A,#14532D)", border: "none", borderRadius: 9, padding: "8px 4px", color: "#fff", cursor: "pointer", fontWeight: 800, fontSize: 10 }}>✅ Approve</button>
+                <button onClick={() => holdTxn(tx.id)} style={{ flex: 1, background: `linear-gradient(135deg,${C.gold},#92400E)`, border: "none", borderRadius: 9, padding: "8px 4px", color: "#fff", cursor: "pointer", fontWeight: 800, fontSize: 10 }}>⏸ Keep Hold</button>
+                <button onClick={() => cancelTxn(tx.id)} style={{ flex: 1, background: "linear-gradient(135deg,#DC2626,#7F1D1D)", border: "none", borderRadius: 9, padding: "8px 4px", color: "#fff", cursor: "pointer", fontWeight: 800, fontSize: 10 }}>❌ Cancel</button>
+              </div>
+            </div>
+          ))}
+          <div style={{ background: dark ? "#1C1A2E" : "#fff", borderRadius: 14, padding: 14, border: `1.5px solid ${dark ? "#2E2852" : "#C4B5FD"}`, marginTop: 8 }}>
+            <h4 style={{ margin: "0 0 10px", fontSize: 13, fontWeight: 800 }}>⏸ Put Any Transaction on Hold</h4>
+            <Sel C={C} label="Select Transaction" value={holdSel} onChange={e => setHoldSel(e.target.value)} options={[{ value: "", label: "Select transaction…" }, ...txns.filter(t => t.status !== "pending" && t.status !== "cancelled").map(t => ({ value: String(t.id), label: `${t.name.slice(0, 28)} — ${fmt(t.amount)}` }))]} />
+            <PBtn C={C} onClick={() => { if (holdSel) { holdTxn(Number(holdSel)); setHoldSel(""); } }}>⏸ Put on Pending Hold</PBtn>
+          </div>
+        </>)}
+
+        {adTab === "txns" && (<>
+          <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 800 }}>All Transactions ({txns.length})</h3>
+          {txns.map(tx => (
+            <div key={tx.id} style={{ background: dark ? "#1C1A2E" : "#fff", borderRadius: 13, padding: "12px 13px", marginBottom: 7, border: `1.5px solid ${tx.status === "pending" ? C.gold : tx.status === "cancelled" ? C.red : dark ? "#2E2852" : "#C4B5FD"}` }}>
+              <div style={{ display: "flex", gap: 9, alignItems: "center" }}>
+                <div style={{ fontSize: 16 }}>{tx.icon}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tx.name}</p>
+                  <p style={{ margin: "1px 0 0", fontSize: 9, color: dark ? "#6B5E8A" : "#6B5E8A" }}>{tx.date} · {tx.ref}</p>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <p style={{ margin: 0, fontWeight: 800, fontSize: 12, color: tx.type === "credit" ? C.green : C.red }}>{tx.type === "credit" ? "+" : "-"}{fmt(tx.amount)}</p>
+                  <span style={{ fontSize: 8, fontWeight: 800, color: tx.status === "pending" ? C.gold : tx.status === "completed" ? C.green : C.red, textTransform: "uppercase" }}>{tx.status}</span>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 5, marginTop: 8 }}>
+                {tx.status !== "completed" && <button onClick={() => releaseTxn(tx.id)} style={{ flex: 1, background: `${C.green}22`, border: `1px solid ${C.green}`, borderRadius: 7, padding: "5px", color: C.green, cursor: "pointer", fontWeight: 800, fontSize: 9 }}>✅ Approve</button>}
+                {tx.status === "completed" && <button onClick={() => holdTxn(tx.id)} style={{ flex: 1, background: `${C.gold}22`, border: `1px solid ${C.gold}`, borderRadius: 7, padding: "5px", color: C.gold, cursor: "pointer", fontWeight: 800, fontSize: 9 }}>⏸ Hold</button>}
+                {tx.status !== "cancelled" && <button onClick={() => cancelTxn(tx.id)} style={{ flex: 1, background: `${C.red}22`, border: `1px solid ${C.red}`, borderRadius: 7, padding: "5px", color: C.red, cursor: "pointer", fontWeight: 800, fontSize: 9 }}>❌ Cancel</button>}
+              </div>
+            </div>
+          ))}
+        </>)}
+
+        {adTab === "users" && (<>
+          <h3 style={{ margin: "0 0 12px", fontSize: 14, fontWeight: 800 }}>Users ({regUsers.length})</h3>
+          {regUsers.map((u, i) => (
+            <div key={i} style={{ background: dark ? "#1C1A2E" : "#fff", borderRadius: 13, padding: 14, marginBottom: 9, border: `1.5px solid ${dark ? "#2E2852" : "#C4B5FD"}` }}>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <div style={{ width: 38, height: 38, borderRadius: "50%", background: "linear-gradient(135deg,#7C3AED,#2D1472)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 900, color: "#fff" }}>{u.initials}</div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: 0, fontWeight: 800, fontSize: 13 }}>{u.name}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 11, color: dark ? "#6B5E8A" : "#6B5E8A" }}>@{u.username}</p>
+                </div>
+                <Bdg C={C} col={C.green}>Active</Bdg>
+              </div>
+            </div>
+          ))}
+          <div style={{ background: dark ? "#1C1A2E" : "#fff", borderRadius: 13, padding: 14, border: `1.5px solid ${dark ? "#2E2852" : "#C4B5FD"}`, marginTop: 6 }}>
+            <p style={{ margin: "0 0 8px", fontWeight: 800, fontSize: 13 }}>Admin Credentials</p>
+            <DRow C={{ ...C, border: dark ? "#2E2852" : "#C4B5FD", textMut: dark ? "#6B5E8A" : "#6B5E8A" }} label="Username" value="admin" />
+            <DRow C={{ ...C, border: dark ? "#2E2852" : "#C4B5FD", textMut: dark ? "#6B5E8A" : "#6B5E8A" }} label="Password" value="CitizenAdmin@2026" hi last />
+          </div>
+        </>)}
+      </div>
+    </div>
+  );
+
+  // ══ AUTH ══
+  if (!user) {
+    if (sOk) return (
+      <div style={{ background: dark ? "#0D0D14" : "linear-gradient(160deg,#F4FFDD,#E0F5A0)", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+        <div style={{ textAlign: "center", background: C.surface, borderRadius: 24, padding: "36px 28px", border: `1.5px solid ${C.border}`, maxWidth: 320 }}>
+          <div style={{ fontSize: 60, marginBottom: 12 }}>✅</div>
+          <h2 style={{ margin: "0 0 8px", fontSize: 20, fontWeight: 900, color: C.text }}>Account Created!</h2>
+          <p style={{ margin: 0, fontSize: 13, color: C.textMut }}>Signing you in to Citizen Bank…</p>
+        </div>
+      </div>
+    );
+    if (screen === "signup") return (
+      <div style={{ background: dark ? "#0D0D14" : "linear-gradient(160deg,#F4FFDD,#E8F5B0)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", padding: "30px 18px 50px", overflowY: "auto", fontFamily: "'Inter','Segoe UI',sans-serif" }}>
+        <div style={{ position: "absolute", top: 12, right: 14 }}>
+          <button onClick={() => setDark(v => !v)} style={{ background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 9, padding: "5px 11px", cursor: "pointer", color: C.text, fontSize: 11, fontWeight: 700 }}>{dark ? "☀" : "🌙"}</button>
+        </div>
+        <Logo />
+        <div style={{ width: "100%", maxWidth: 380, marginBottom: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-around", marginBottom: 6 }}>
+            {["Personal", "Address", "Credentials"].map((l, i) => (
+              <div key={l} style={{ textAlign: "center", flex: 1 }}>
+                <div style={{ width: 28, height: 28, borderRadius: "50%", margin: "0 auto 3px", background: sStep > i + 1 ? "#16A34A" : sStep === i + 1 ? C.purple : C.card, border: `2px solid ${sStep > i + 1 ? "#16A34A" : sStep === i + 1 ? C.purple : C.border}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900, color: sStep >= i + 1 ? C.white : C.textMut }}>{sStep > i + 1 ? "✓" : i + 1}</div>
+                <p style={{ margin: 0, fontSize: 8, fontWeight: 800, color: sStep === i + 1 ? C.purple : sStep > i + 1 ? "#16A34A" : C.textMut, textTransform: "uppercase" }}>{l}</p>
+              </div>
+            ))}
+          </div>
+          <div style={{ height: 3, background: C.border, borderRadius: 2, margin: "0 18px", position: "relative" }}>
+            <div style={{ position: "absolute", left: 0, top: 0, height: "100%", borderRadius: 2, background: `linear-gradient(90deg,${C.purple},${C.purpleLight})`, width: `${((sStep - 1) / 2) * 100}%`, transition: "width 0.4s" }} />
+          </div>
+        </div>
+        <div style={{ width: "100%", maxWidth: 380, background: C.surface, borderRadius: 22, padding: "24px 22px", border: `1.5px solid ${C.border}`, boxShadow: "0 16px 50px rgba(0,0,0,0.1)" }}>
+          <h2 style={{ margin: "0 0 2px", fontSize: 17, fontWeight: 900, color: C.text }}>{sStep === 1 ? "Tell us about you" : sStep === 2 ? "Your home address" : "Secure your account"}</h2>
+          <p style={{ margin: "0 0 18px", fontSize: 12, color: C.textMut }}>Step {sStep} of 3</p>
+          <ErrBox C={C} msg={sErr} />
+          {sStep === 1 && (<>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <Field C={C} label="First Name *" value={sd.firstName} onChange={e => setSd({ ...sd, firstName: e.target.value })} placeholder="First" />
+              <Field C={C} label="Last Name *" value={sd.lastName} onChange={e => setSd({ ...sd, lastName: e.target.value })} placeholder="Last" />
+            </div>
+            <Field C={C} label="Email *" value={sd.email} onChange={e => setSd({ ...sd, email: e.target.value })} placeholder="you@email.com" type="email" />
+            <Field C={C} label="Phone *" value={sd.phone} onChange={e => setSd({ ...sd, phone: e.target.value })} placeholder="(555) 000-0000" />
+            <Field C={C} label="Date of Birth" value={sd.dob} onChange={e => setSd({ ...sd, dob: e.target.value })} placeholder="MM/DD/YYYY" />
+          </>)}
+          {sStep === 2 && (<>
+            <Field C={C} label="Street Address *" value={sd.address} onChange={e => setSd({ ...sd, address: e.target.value })} placeholder="123 Main Street" />
+            <Field C={C} label="City *" value={sd.city} onChange={e => setSd({ ...sd, city: e.target.value })} placeholder="City" />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <Field C={C} label="State *" value={sd.state} onChange={e => setSd({ ...sd, state: e.target.value })} placeholder="AR" />
+              <Field C={C} label="ZIP *" value={sd.zip} onChange={e => setSd({ ...sd, zip: e.target.value })} placeholder="72201" />
+            </div>
+          </>)}
+          {sStep === 3 && (<>
+            <Field C={C} label="Username *" value={sd.username} onChange={e => setSd({ ...sd, username: e.target.value })} placeholder="e.g. john.doe" />
+            <div style={{ marginBottom: 13 }}><Lbl C={C}>Password *</Lbl>
+              <div style={{ position: "relative" }}>
+                <Inp C={C} value={sd.password} onChange={e => setSd({ ...sd, password: e.target.value })} placeholder="Min 8 characters" type={showSpw ? "text" : "password"} />
+                <button onClick={() => setShowSpw(v => !v)} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 14, color: C.textMut }}>{showSpw ? "🙈" : "👁"}</button>
+              </div>
+            </div>
+            <Field C={C} label="Confirm Password *" value={sd.confirmPw} onChange={e => setSd({ ...sd, confirmPw: e.target.value })} placeholder="Repeat password" type="password" />
+            {sd.password && sd.confirmPw && sd.password !== sd.confirmPw && <p style={{ color: C.red, fontSize: 11, margin: "-6px 0 12px", fontWeight: 700 }}>⚠ Passwords do not match</p>}
+          </>)}
+          <div style={{ display: "flex", gap: 9, marginTop: 16 }}>
+            {sStep > 1 && <button onClick={() => { setSStep(s => s - 1); setSErr(""); }} style={{ flex: 1, background: "transparent", border: `2px solid ${C.border}`, borderRadius: 12, padding: 12, cursor: "pointer", fontWeight: 700, color: C.textSec, fontSize: 13 }}>← Back</button>}
+            <PBtn C={C} onClick={doSignup}>{sStep < 3 ? "Continue →" : "Create My Account"}</PBtn>
+          </div>
+        </div>
+        <div style={{ marginTop: 18, textAlign: "center" }}>
+          <span style={{ fontSize: 12, color: C.textMut }}>Already a member? </span>
+          <span onClick={() => { setScreen("login"); setSErr(""); setSStep(1); }} style={{ fontSize: 12, color: C.purple, fontWeight: 800, cursor: "pointer", borderBottom: `2px solid ${C.purple}`, paddingBottom: 1 }}>Sign In</span>
+        </div>
+      </div>
+    );
+    return (
+      <div style={{ background: dark ? "#0D0D14" : "linear-gradient(160deg,#F4FFDD,#E0F5A0)", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 22, position: "relative", fontFamily: "'Inter','Segoe UI',sans-serif" }}>
+        <div style={{ position: "absolute", top: 12, right: 14 }}>
+          <button onClick={() => setDark(v => !v)} style={{ background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 9, padding: "5px 11px", cursor: "pointer", color: C.text, fontSize: 11, fontWeight: 700 }}>{dark ? "☀ Light" : "🌙 Dark"}</button>
+        </div>
+        <Logo />
+        <div style={{ width: "100%", maxWidth: 380, background: C.surface, borderRadius: 22, padding: "28px 24px", border: `1.5px solid ${C.border}`, boxShadow: dark ? "0 24px 60px rgba(0,0,0,0.6)" : "0 24px 60px rgba(0,0,0,0.1)" }}>
+          <h2 style={{ margin: "0 0 4px", fontSize: 19, fontWeight: 900, color: C.text }}>Sign in</h2>
+          <p style={{ margin: "0 0 20px", fontSize: 12, color: C.textSec }}>Access your accounts securely</p>
+          <Field C={C} label="Username" value={ld.username} onChange={e => setLd({ ...ld, username: e.target.value })} placeholder="Enter your username" />
+          <div style={{ marginBottom: 8 }}><Lbl C={C}>Password</Lbl>
+            <div style={{ position: "relative" }}>
+              <Inp C={C} value={ld.password} onChange={e => setLd({ ...ld, password: e.target.value })} placeholder="Enter your password" type={showPw ? "text" : "password"} />
+              <button onClick={() => setShowPw(v => !v)} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 14, color: C.textMut }}>{showPw ? "🙈" : "👁"}</button>
+            </div>
+          </div>
+          <div style={{ textAlign: "right", marginBottom: 16 }}><span style={{ fontSize: 11, color: C.purple, cursor: "pointer", fontWeight: 700 }}>Forgot credentials?</span></div>
+          <ErrBox C={C} msg={lerr} />
+          <PBtn C={C} onClick={doLogin} disabled={loading}>{loading ? "Signing in…" : "Sign In →"}</PBtn>
+          <div style={{ display: "flex", alignItems: "center", gap: 9, margin: "14px 0" }}>
+            <div style={{ flex: 1, height: 1, background: C.border }} /><span style={{ fontSize: 11, color: C.textMut, fontWeight: 700 }}>OR</span><div style={{ flex: 1, height: 1, background: C.border }} />
+          </div>
+          <button onClick={() => { setScreen("signup"); setSStep(1); setSErr(""); }} style={{ width: "100%", background: "linear-gradient(135deg,#F59E0B,#B45309)", border: "none", borderRadius: 13, padding: "13px", color: C.white, fontSize: 14, fontWeight: 900, cursor: "pointer", boxShadow: "0 4px 16px rgba(245,158,11,0.45)" }}>✨ New Click — Open an Account</button>
+          <p style={{ textAlign: "center", margin: "8px 0 0", fontSize: 10, color: C.textMut }}>Join Citizen Bank today — free & secure</p>
+        </div>
+        <p style={{ marginTop: 14, fontSize: 10, color: C.textMut, textAlign: "center" }}>🔒 256-bit SSL · FDIC Insured · Equal Housing Lender</p>
+      </div>
+    );
+  }
+
+  // ══ MAIN BANKING APP ══
+  const dispTxns = cryptoOnly ? txns.filter(t => t.cat === "Crypto") : txns;
+
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", fontFamily: "'Inter','Segoe UI',sans-serif", color: C.text, maxWidth: 430, margin: "0 auto", position: "relative" }}>
+      {receipt && <Receipt C={C} tx={receipt} showBal={showBal} onClose={() => setReceipt(null)} />}
+
+      {/* HEADER */}
+      <div style={{ padding: "13px 16px 9px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `1px solid ${C.border}`, background: C.header, position: "sticky", top: 0, zIndex: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9, background: "linear-gradient(135deg,#7C3AED,#2D1472)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>🏛</div>
+          <div>
+            <p style={{ margin: 0, fontSize: 9, color: C.textMut, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1 }}>Citizen Bank</p>
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 700 }}>Hi, {prof.firstName} 👋</p>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <button onClick={() => setShowBal(v => !v)} title={showBal ? "Hide balances" : "Show balances"} style={{ width: 32, height: 32, borderRadius: 8, background: C.card, border: `1.5px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 14 }}>{showBal ? "👁" : "🙈"}</button>
+          <button onClick={() => setDark(v => !v)} style={{ width: 32, height: 32, borderRadius: 8, background: C.card, border: `1.5px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 14 }}>{dark ? "☀" : "🌙"}</button>
+          <div style={{ position: "relative", cursor: "pointer" }} onClick={() => setModal("notif")}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: C.card, border: `1.5px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>🔔</div>
+            {unread > 0 && <div style={{ position: "absolute", top: -3, right: -3, background: C.purple, borderRadius: "50%", width: 15, height: 15, fontSize: 8, display: "flex", alignItems: "center", justifyContent: "center", color: C.white, fontWeight: 900 }}>{unread}</div>}
+          </div>
+          <div onClick={() => setTab("profile")} style={{ width: 32, height: 32, borderRadius: 8, cursor: "pointer", background: "linear-gradient(135deg,#7C3AED,#2D1472)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900, color: C.white }}>{user.initials}</div>
+        </div>
+      </div>
+
+      {/* BODY */}
+      <div style={{ overflowY: "auto", height: "calc(100vh - 118px)", paddingBottom: 14 }}>
+
+        {/* HOME */}
+        {tab === "home" && (<>
+          <div style={{ padding: "13px 16px 0" }}>
+            <div style={{ display: "flex", gap: 7, marginBottom: 11, overflowX: "auto", paddingBottom: 3 }}>
+              {accts.map((a, i) => (
+                <button key={a.id} onClick={() => setAcctIdx(i)} style={{ flexShrink: 0, minWidth: 140, background: i === acctIdx ? `linear-gradient(135deg,${a.color[0]},${a.color[1]})` : C.card, border: i === acctIdx ? "none" : `1.5px solid ${C.border}`, borderRadius: 14, padding: "11px 12px", color: i === acctIdx ? C.white : C.text, cursor: "pointer", textAlign: "left" }}>
+                  <p style={{ margin: "0 0 2px", fontSize: 9, fontWeight: 800, textTransform: "uppercase", color: i === acctIdx ? "rgba(255,255,255,0.7)" : C.textMut }}>{a.label}</p>
+                  <p style={{ margin: 0, fontSize: 14, fontWeight: 900 }}>{showBal ? fmt(a.balance) : "••••••"}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 9, color: i === acctIdx ? "rgba(255,255,255,0.55)" : C.textMut }}>{a.number}</p>
+                </button>
+              ))}
+            </div>
+            <div style={{ background: `linear-gradient(135deg,${curAcct.color[0]},${curAcct.color[1]})`, borderRadius: 18, padding: "20px 18px 16px", boxShadow: `0 8px 26px ${C.shadow}`, position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", right: -16, top: -16, width: 110, height: 110, borderRadius: "50%", background: "rgba(255,255,255,0.06)" }} />
+              <p style={{ margin: "0 0 3px", fontSize: 10, color: "rgba(255,255,255,0.65)", letterSpacing: 1, textTransform: "uppercase", fontWeight: 700 }}>Available Balance</p>
+              <p style={{ margin: "0 0 5px", fontSize: 28, fontWeight: 900, color: C.white, letterSpacing: -1 }}>{showBal ? fmt(curAcct.balance) : "••••••••"}</p>
+              <p style={{ margin: 0, fontSize: 10, fontFamily: "monospace", letterSpacing: 2, color: "rgba(255,255,255,0.5)" }}>{curAcct.number}</p>
+              {curAcct.apy && <p style={{ margin: "4px 0 0", fontSize: 10, color: "rgba(255,255,255,0.8)", fontWeight: 800 }}>APY {curAcct.apy}</p>}
+              <div style={{ position: "absolute", top: 14, right: 14 }}><Bdg C={C} col="#FDE68A">FDIC Insured</Bdg></div>
+            </div>
+          </div>
+
+          {/* Quick actions */}
+          <div style={{ padding: "13px 16px 0" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 7 }}>
+              {[
+                { label: "Transfer", icon: "⇄", action: () => setModal("transfer") },
+                { label: "Zelle®", icon: "⚡", action: () => setModal("zelle") },
+                { label: "PayPal", icon: "🅿", action: () => setModal("paypal"), pp: true },
+                { label: "Bills", icon: "📄", action: () => setModal("paybills") },
+                { label: "Deposit", icon: "📷", action: () => setModal("deposit") },
+              ].map(q => (
+                <div key={q.label} onClick={q.action} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 5, cursor: "pointer" }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 13, background: q.pp ? `linear-gradient(135deg,${C.paypal},#001F5B)` : C.card, border: q.pp ? "none" : `1.5px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>{q.icon}</div>
+                  <span style={{ fontSize: 9, color: q.pp ? C.paypal : C.textSec, fontWeight: 800, textAlign: "center" }}>{q.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div style={{ padding: "11px 16px 0", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
+            {[{ label: "Income", val: txns.filter(t => t.type === "credit" && t.status !== "cancelled").reduce((s, t) => s + t.amount, 0), color: C.green, icon: "↑" }, { label: "Spending", val: txns.filter(t => t.type === "debit" && t.status !== "cancelled").reduce((s, t) => s + t.amount, 0), color: C.red, icon: "↓" }].map(s => (
+              <div key={s.label} style={{ background: C.card, borderRadius: 13, padding: 13, border: `1.5px solid ${C.border}` }}>
+                <div style={{ display: "flex", gap: 5, alignItems: "center", marginBottom: 5 }}><div style={{ width: 20, height: 20, borderRadius: 6, background: `${s.color}22`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: s.color, fontWeight: 900 }}>{s.icon}</div><span style={{ fontSize: 10, color: C.textMut, fontWeight: 800 }}>{s.label}</span></div>
+                <p style={{ margin: 0, fontSize: 15, fontWeight: 900, color: s.color }}>{showBal ? fmt(s.val) : "••••"}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* BTC banner */}
+          <div onClick={() => setModal("cryptohist")} style={{ margin: "11px 16px 0", background: "linear-gradient(135deg,#92400E,#78350F)", borderRadius: 14, padding: "12px 15px", display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+            <div style={{ fontSize: 24 }}>₿</div>
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: C.white }}>Bitcoin Deposits — {fmt(BTC_TOTAL)}</p>
+              <p style={{ margin: "2px 0 0", fontSize: 10, color: "rgba(255,255,255,0.65)" }}>10 transactions · Credited to Savings · Tap for history</p>
+            </div>
+            <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 15 }}>›</span>
+          </div>
+
+          {/* Pending alert */}
+          {txns.filter(t => t.status === "pending").length > 0 && (
+            <div style={{ margin: "9px 16px 0", background: `${C.gold}18`, border: `1.5px solid ${C.gold}`, borderRadius: 12, padding: "10px 13px", display: "flex", gap: 9, alignItems: "center" }}>
+              <span style={{ fontSize: 16 }}>⏳</span>
+              <div><p style={{ margin: 0, fontSize: 11, fontWeight: 800, color: C.gold }}>Pending Transactions</p><p style={{ margin: "1px 0 0", fontSize: 10, color: C.textMut }}>{txns.filter(t => t.status === "pending").length} transaction(s) awaiting approval</p></div>
+            </div>
+          )}
+
+          {/* Transactions */}
+          <div style={{ padding: "13px 16px 0" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>Recent Activity</h3>
+              <div style={{ display: "flex", gap: 7, alignItems: "center" }}>
+                <button onClick={() => setCryptoOnly(v => !v)} style={{ background: cryptoOnly ? C.purple : C.card, border: `1.5px solid ${cryptoOnly ? C.purple : C.border}`, borderRadius: 18, padding: "3px 8px", cursor: "pointer", fontSize: 9, fontWeight: 800, color: cryptoOnly ? C.white : C.textMut }}>₿ Crypto</button>
+                <span onClick={() => setModal("payhist")} style={{ fontSize: 11, color: C.purple, cursor: "pointer", fontWeight: 800 }}>All →</span>
+              </div>
+            </div>
+            <p style={{ margin: "0 0 8px", fontSize: 10, color: C.textMut }}>👆 Tap any transaction to view full receipt</p>
+            {dispTxns.slice(0, 8).map(tx => <TxRow key={tx.id} C={C} tx={tx} showBal={showBal} onTap={setReceipt} />)}
+          </div>
+        </>)}
+
+        {/* ACCOUNTS */}
+        {tab === "cards" && (
+          <div style={{ padding: "13px 16px" }}>
+            <h3 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 800 }}>My Accounts</h3>
+            {accts.map(a => (
+              <div key={a.id} style={{ background: `linear-gradient(135deg,${a.color[0]},${a.color[1]})`, borderRadius: 18, padding: "18px 18px 14px", marginBottom: 11, boxShadow: `0 8px 22px ${C.shadow}` }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <div>
+                    <p style={{ margin: "0 0 2px", fontSize: 10, color: "rgba(255,255,255,0.65)", letterSpacing: 1, textTransform: "uppercase", fontWeight: 800 }}>{a.label} Account</p>
+                    <p style={{ margin: 0, fontSize: 20, fontWeight: 900, color: C.white }}>{showBal ? fmt(a.balance) : "••••••"}</p>
+                    {a.apy && <p style={{ margin: "3px 0 0", fontSize: 10, color: "rgba(255,255,255,0.75)", fontWeight: 800 }}>APY {a.apy}</p>}
+                  </div>
+                  <Bdg C={C} col="#FDE68A">FDIC</Bdg>
+                </div>
+                <p style={{ margin: "13px 0 0", fontFamily: "monospace", letterSpacing: 2, color: "rgba(255,255,255,0.6)", fontSize: 11 }}>{a.number}</p>
+                <div style={{ display: "flex", gap: 7, marginTop: 11 }}>
+                  {[{ l: "Statements", m: "statements" }, { l: "Alerts", m: "alerts" }, { l: "Details", m: "details" }].map(b => (
+                    <div key={b.l} onClick={() => setModal(b.m)} style={{ flex: 1, textAlign: "center", background: "rgba(255,255,255,0.15)", borderRadius: 9, padding: "7px 4px", cursor: "pointer", fontSize: 10, fontWeight: 800, color: C.white }}>{b.l}</div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div onClick={() => setModal("openacct")} style={{ background: C.card, border: `2px dashed ${C.border}`, borderRadius: 18, padding: 20, textAlign: "center", cursor: "pointer" }}>
+              <div style={{ fontSize: 24, marginBottom: 5 }}>＋</div>
+              <p style={{ margin: 0, color: C.purple, fontWeight: 800, fontSize: 13 }}>Open a New Account</p>
+              <p style={{ margin: "3px 0 0", fontSize: 11, color: C.textMut }}>Checking, Savings, CD & more</p>
+            </div>
+          </div>
+        )}
+
+        {/* PAY */}
+        {tab === "pay" && (
+          <div style={{ padding: "13px 16px" }}>
+            <h3 style={{ margin: "0 0 12px", fontSize: 16, fontWeight: 800 }}>Payments & Transfers</h3>
+            {[
+              { icon: "⚡", title: "Zelle®", sub: "Send money instantly — free", m: "zelle", badge: "Instant" },
+              { icon: "⇄", title: "Transfer Funds", sub: "Between your accounts", m: "transfer" },
+              { icon: "🅿", title: "PayPal", sub: "Send to any PayPal email", m: "paypal", badge: "Live", pp: true },
+              { icon: "📄", title: "Pay Bills", sub: "Utilities, loans & more", m: "paybills" },
+              { icon: "🏦", title: "Wire Transfer", sub: "Domestic & international", m: "wire" },
+              { icon: "📷", title: "Mobile Deposit", sub: "Deposit a check", m: "deposit" },
+              { icon: "📅", title: "Scheduled Payments", sub: `${sched.length} upcoming`, m: "schedpay", badge: `${sched.length}` },
+              { icon: "📋", title: "Payment History", sub: "All transactions with receipts", m: "payhist" },
+              { icon: "₿", title: "Crypto / Bitcoin", sub: "BTC deposit history", m: "cryptohist", badge: "10" },
+            ].map(item => (
+              <div key={item.title} onClick={() => setModal(item.m)} style={{ display: "flex", alignItems: "center", gap: 11, background: C.card, borderRadius: 13, padding: 13, marginBottom: 9, border: `1.5px solid ${C.border}`, cursor: "pointer" }}>
+                <div style={{ width: 42, height: 42, borderRadius: 12, background: item.pp ? `linear-gradient(135deg,${C.paypal},#001F5B)` : C.surface, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>{item.icon}</div>
+                <div style={{ flex: 1 }}>
+                  <p style={{ margin: 0, fontWeight: 800, fontSize: 13, color: C.text }}>{item.title}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: 11, color: C.textMut }}>{item.sub}</p>
+                </div>
+                {item.badge ? <Bdg C={C} col={item.pp ? C.paypal : undefined}>{item.badge}</Bdg> : <span style={{ color: C.textMut }}>›</span>}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* PROFILE */}
+        {tab === "profile" && (
+          <div style={{ padding: "13px 16px" }}>
+            <div style={{ textAlign: "center", marginBottom: 18 }}>
+              <div style={{ width: 68, height: 68, borderRadius: "50%", background: "linear-gradient(135deg,#7C3AED,#2D1472)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, fontWeight: 900, color: C.white, margin: "0 auto 10px", boxShadow: "0 6px 20px rgba(124,58,237,0.4)" }}>{prof.initials}</div>
+              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 900, color: C.text }}>{prof.fullName}</h3>
+              <p style={{ margin: "3px 0 5px", fontSize: 12, color: C.textMut }}>{prof.email}</p>
+              <Bdg C={C} col={C.gold}>★ {prof.memberTier}</Bdg>
+            </div>
+            {[
+              { icon: "👤", label: "Personal Information", m: "personal" },
+              { icon: "🔔", label: "Alerts & Notifications", m: "alerts" },
+              { icon: "🔒", label: "Security & Privacy", m: "security" },
+              { icon: "📄", label: "Statements", m: "statements" },
+              { icon: "🏦", label: "Account Details", m: "details" },
+              { icon: "₿", label: "Crypto History", m: "cryptohist" },
+              { icon: "📞", label: "Contact Support", m: "support" },
+              { icon: "⚙", label: "App Settings", m: "settings" },
+            ].map(item => (
+              <div key={item.label} onClick={() => setModal(item.m)} style={{ display: "flex", alignItems: "center", gap: 12, background: C.card, borderRadius: 13, padding: "12px 14px", marginBottom: 8, border: `1.5px solid ${C.border}`, cursor: "pointer" }}>
+                <span style={{ fontSize: 18 }}>{item.icon}</span>
+                <span style={{ flex: 1, fontWeight: 700, fontSize: 13, color: C.text }}>{item.label}</span>
+                <span style={{ color: C.textMut }}>›</span>
+              </div>
+            ))}
+            <div onClick={doLogout} style={{ display: "flex", alignItems: "center", gap: 12, background: dark ? "#1A0707" : "#FEF2F2", borderRadius: 13, padding: "12px 14px", border: `1.5px solid ${dark ? "#7F1D1D" : "#FECACA"}`, cursor: "pointer", marginTop: 4 }}>
+              <span style={{ fontSize: 18 }}>🚪</span><span style={{ flex: 1, fontWeight: 800, fontSize: 13, color: C.red }}>Sign Out</span>
+            </div>
+            <p style={{ textAlign: "center", fontSize: 9, color: C.textMut, marginTop: 16 }}>Citizen Bank · Member FDIC<br />© 2026 Citizen Bank, N.A.</p>
+          </div>
+        )}
+      </div>
+
+      {/* BOTTOM NAV */}
+      <div style={{ position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)", width: "100%", maxWidth: 430, background: C.nav, borderTop: `1.5px solid ${C.border}`, padding: "9px 0 16px", display: "flex", justifyContent: "space-around" }}>
+        {[{ id: "home", icon: "⊞", label: "Home" }, { id: "cards", icon: "◫", label: "Accounts" }, { id: "pay", icon: "⇄", label: "Pay" }, { id: "profile", icon: "◉", label: "Profile" }].map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "0 12px", color: tab === t.id ? C.purple : C.textMut }}>
+            <span style={{ fontSize: 20, filter: tab === t.id ? `drop-shadow(0 0 5px ${C.purple})` : "none" }}>{t.icon}</span>
+            <span style={{ fontSize: 9, fontWeight: 800 }}>{t.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* ══════════ MODALS ══════════ */}
+
+      {/* TRANSFER */}
+      {modal === "transfer" && <Mdl C={C} title={tOk ? "Transfer Complete!" : tS === 1 ? "Transfer Funds" : "Confirm Transfer"} onClose={closeModal}>
+        {tOk ? <OkScreen C={C} title="Transfer Successful! 🎉" sub={`${fmt(parseFloat(tD.amount) || 0)} transferred successfully.`} ref_={tRef} onDone={closeModal} />
+          : tS === 1 ? (<>
+
+            {/* Transfer type toggle */}
+            <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+              {[{ val: "internal", label: "🏦 My Accounts" }, { val: "external", label: "👤 Another Person" }].map(opt => (
+                <button key={opt.val} onClick={() => setTD({ ...tD, transferType: opt.val, to: "" })}
+                  style={{ flex: 1, padding: "10px 8px", border: `2px solid ${tD.transferType === opt.val ? C.purple : C.border}`, borderRadius: 12, background: tD.transferType === opt.val ? `${C.purple}18` : "transparent", color: tD.transferType === opt.val ? C.purple : C.textMut, cursor: "pointer", fontWeight: 800, fontSize: 11 }}>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            {/* From account */}
+            <Sel C={C} label="From Account" value={tD.from} onChange={e => setTD({ ...tD, from: e.target.value })} options={accts.map(a => ({ value: String(a.id), label: `${a.label} ${a.number} — ${fmt(a.balance)}` }))} />
+
+            {/* Internal: pick own account */}
+            {tD.transferType === "internal" && (
+              <Sel C={C} label="To Account" value={tD.to} onChange={e => setTD({ ...tD, to: e.target.value })} options={[{ value: "", label: "Select account…" }, ...accts.filter(a => String(a.id) !== tD.from).map(a => ({ value: String(a.id), label: `${a.label} ${a.number}` }))]} />
+            )}
+
+            {/* External: receiver details */}
+            {tD.transferType === "external" && (<>
+              <div style={{ background: `${C.purple}10`, border: `1.5px solid ${C.purpleLight}44`, borderRadius: 12, padding: "10px 13px", marginBottom: 13 }}>
+                <p style={{ margin: 0, fontSize: 11, color: C.purple, fontWeight: 700 }}>👤 Receiver Details</p>
+                <p style={{ margin: "2px 0 0", fontSize: 10, color: C.textMut }}>Enter the recipient's banking information below</p>
+              </div>
+              <Field C={C} label="Receiver Full Name *" value={tD.recvName} onChange={e => setTD({ ...tD, recvName: e.target.value })} placeholder="e.g. John Smith" />
+              <Field C={C} label="Receiver Bank Name *" value={tD.recvBank} onChange={e => setTD({ ...tD, recvBank: e.target.value })} placeholder="e.g. Chase Bank, Bank of America" />
+              <Field C={C} label="Receiver Account Number *" value={tD.recvAcct} onChange={e => setTD({ ...tD, recvAcct: e.target.value })} placeholder="e.g. 1234567890" />
+              <Field C={C} label="Receiver Routing Number *" value={tD.recvRouting} onChange={e => setTD({ ...tD, recvRouting: e.target.value })} placeholder="9-digit ABA routing number" />
+            </>)}
+
+            <Field C={C} label="Amount (USD) *" value={tD.amount} onChange={e => setTD({ ...tD, amount: e.target.value })} placeholder="0.00" type="number" />
+            <Field C={C} label="Memo / Purpose (optional)" value={tD.memo} onChange={e => setTD({ ...tD, memo: e.target.value })} placeholder="What's this transfer for?" />
+
+            <PBtn C={C} onClick={() => {
+              const valid = tD.transferType === "internal"
+                ? tD.to && tD.amount
+                : tD.recvName && tD.recvBank && tD.recvAcct && tD.recvRouting && tD.amount;
+              if (valid) setTS(2);
+            }}>Review Transfer →</PBtn>
+
+          </>) : (<>
+            {/* Confirm screen */}
+            <div style={{ background: `linear-gradient(135deg,${C.purpleDark},${C.purple})`, borderRadius: 14, padding: "14px 16px", marginBottom: 14, textAlign: "center" }}>
+              <p style={{ margin: "0 0 2px", fontSize: 10, color: "rgba(255,255,255,0.65)", textTransform: "uppercase", letterSpacing: 1, fontWeight: 700 }}>Transfer Amount</p>
+              <p style={{ margin: 0, fontSize: 26, fontWeight: 900, color: C.white }}>{fmt(parseFloat(tD.amount) || 0)}</p>
+            </div>
+
+            <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+              <p style={{ margin: "10px 0 6px", fontSize: 11, color: C.textMut, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>From</p>
+              <DRow C={C} label="Account" value={accts.find(a => String(a.id) === tD.from)?.label + " " + accts.find(a => String(a.id) === tD.from)?.number} />
+
+              <p style={{ margin: "10px 0 6px", fontSize: 11, color: C.textMut, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>To</p>
+              {tD.transferType === "internal" ? (
+                <DRow C={C} label="Account" value={accts.find(a => String(a.id) === tD.to)?.label + " " + accts.find(a => String(a.id) === tD.to)?.number} />
+              ) : (<>
+                <DRow C={C} label="Receiver Name" value={tD.recvName} hi />
+                <DRow C={C} label="Bank" value={tD.recvBank} />
+                <DRow C={C} label="Account #" value={"•".repeat(Math.max(0, tD.recvAcct.length - 4)) + tD.recvAcct.slice(-4)} />
+                <DRow C={C} label="Routing #" value={tD.recvRouting} />
+              </>)}
+
+              <p style={{ margin: "10px 0 6px", fontSize: 11, color: C.textMut, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8 }}>Details</p>
+              <DRow C={C} label="Amount" value={fmt(parseFloat(tD.amount) || 0)} hi />
+              <DRow C={C} label="Memo" value={tD.memo || "—"} />
+              <DRow C={C} label="Date" value={todayStr()} />
+              <DRow C={C} label="Type" value={tD.transferType === "internal" ? "Internal Transfer" : "External Transfer"} last />
+            </div>
+
+            <div style={{ display: "flex", gap: 9 }}>
+              <button onClick={() => setTS(1)} style={{ flex: 1, background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: 12, cursor: "pointer", fontWeight: 700, color: C.text, fontSize: 13 }}>← Back</button>
+              <div style={{ flex: 2 }}><PBtn C={C} onClick={doTransfer}>Confirm Transfer ✓</PBtn></div>
+            </div>
+          </>)}
+      </Mdl>}
+
+      {/* ZELLE */}
+      {modal === "zelle" && <Mdl C={C} title={zOk ? "Sent!" : zS === 1 ? "Send with Zelle®" : "Confirm Zelle® Payment"} onClose={closeModal}>
+        {zOk ? <OkScreen C={C} icon="⚡" title="Zelle® Payment Sent!" sub={`${fmt(parseFloat(zD.amount) || 0)} sent to ${zD.recipient}.`} onDone={closeModal} />
+          : zS === 1 ? (<>
+            <div style={{ background: dark ? "#0D1A3A" : "#EFF6FF", border: "1.5px solid #BFDBFE", borderRadius: 11, padding: "9px 13px", marginBottom: 13, display: "flex", gap: 8 }}>
+              <span>⚡</span><p style={{ margin: 0, fontSize: 11, color: dark ? "#93C5FD" : "#1E40AF", fontWeight: 600 }}>Zelle® transfers arrive in minutes. Free & available 24/7.</p>
+            </div>
+            <Field C={C} label="Recipient (email or phone)" value={zD.recipient} onChange={e => setZD({ ...zD, recipient: e.target.value })} placeholder="email@example.com" />
+            <Field C={C} label="Amount (USD)" value={zD.amount} onChange={e => setZD({ ...zD, amount: e.target.value })} placeholder="0.00" type="number" />
+            <Field C={C} label="Note (optional)" value={zD.note} onChange={e => setZD({ ...zD, note: e.target.value })} placeholder="What's this for?" />
+            <PBtn C={C} onClick={() => { if (zD.recipient && zD.amount) setZS(2); }}>Continue →</PBtn>
+          </>) : (<>
+            <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+              <DRow C={C} label="To" value={zD.recipient} /><DRow C={C} label="Amount" value={fmt(parseFloat(zD.amount) || 0)} hi /><DRow C={C} label="From" value="Checking ••••4821" /><DRow C={C} label="Speed" value="⚡ Instant" /><DRow C={C} label="Fee" value="Free" last />
+            </div>
+            <div style={{ display: "flex", gap: 9 }}>
+              <button onClick={() => setZS(1)} style={{ flex: 1, background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: 12, cursor: "pointer", fontWeight: 700, color: C.text, fontSize: 13 }}>← Back</button>
+              <div style={{ flex: 2 }}><PBtn C={C} onClick={doZelle}>Send Now ⚡</PBtn></div>
+            </div>
+          </>)}
+      </Mdl>}
+
+      {/* PAYPAL */}
+      {modal === "paypal" && <Mdl C={C} title={pOk ? "PayPal Sent!" : pS === 1 ? "Send via PayPal" : "Confirm PayPal Payment"} onClose={closeModal}>
+        {pOk ? <OkScreen C={C} icon="🅿" title="PayPal Payment Sent!" sub={`${fmt(parseFloat(pD.amount) || 0)} sent to ${pD.email} via PayPal.`} ref_={pRef} onDone={closeModal} />
+          : pS === 1 ? (<>
+            <div style={{ background: `linear-gradient(135deg,${C.paypal},#001F5B)`, borderRadius: 13, padding: "13px 16px", marginBottom: 14, display: "flex", alignItems: "center", gap: 11 }}>
+              <div style={{ fontSize: 30 }}>🅿</div>
+              <div><p style={{ margin: 0, fontSize: 13, fontWeight: 900, color: C.white }}>PayPal Transfer</p><p style={{ margin: "2px 0 0", fontSize: 10, color: "rgba(255,255,255,0.7)" }}>Fast, secure, protected by PayPal</p></div>
+            </div>
+            <Field C={C} label="Recipient PayPal Email *" value={pD.email} onChange={e => setPD({ ...pD, email: e.target.value })} placeholder="friend@paypal.com" type="email" />
+            <Field C={C} label="Amount (USD) *" value={pD.amount} onChange={e => setPD({ ...pD, amount: e.target.value })} placeholder="0.00" type="number" />
+            <Field C={C} label="Note (optional)" value={pD.note} onChange={e => setPD({ ...pD, note: e.target.value })} placeholder="What's this for?" />
+            <div style={{ background: C.card, borderRadius: 11, padding: "9px 13px", marginBottom: 13, border: `1.5px solid ${C.border}` }}>
+              <p style={{ margin: 0, fontSize: 11, color: C.textMut }}>💳 From: <strong style={{ color: C.text }}>Checking ••••4821</strong> &nbsp;·&nbsp; Fee: <strong style={{ color: C.text }}>Free</strong></p>
+            </div>
+            <button onClick={() => { if (pD.email && pD.amount) setPS(2); }} style={{ width: "100%", background: `linear-gradient(135deg,${C.paypal},#001F5B)`, border: "none", borderRadius: 13, padding: "13px", color: C.white, fontSize: 13, fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 16px rgba(0,48,135,0.4)" }}>Continue with PayPal →</button>
+          </>) : (<>
+            <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+              <DRow C={C} label="PayPal Email" value={pD.email} /><DRow C={C} label="Amount" value={fmt(parseFloat(pD.amount) || 0)} hi /><DRow C={C} label="Note" value={pD.note || "—"} /><DRow C={C} label="From" value="Checking ••••4821" /><DRow C={C} label="Fee" value="Free" last />
+            </div>
+            <div style={{ background: `${C.paypal}18`, border: `1.5px solid ${C.paypal}44`, borderRadius: 11, padding: "9px 13px", marginBottom: 13, display: "flex", gap: 8 }}>
+              <span>🔒</span><p style={{ margin: 0, fontSize: 11, color: C.paypal, fontWeight: 600 }}>Protected by PayPal Buyer Protection</p>
+            </div>
+            <div style={{ display: "flex", gap: 9 }}>
+              <button onClick={() => setPS(1)} style={{ flex: 1, background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: 12, cursor: "pointer", fontWeight: 700, color: C.text, fontSize: 13 }}>← Back</button>
+              <button onClick={doPayPal} style={{ flex: 2, background: `linear-gradient(135deg,${C.paypal},#001F5B)`, border: "none", borderRadius: 13, padding: "13px", color: C.white, fontSize: 13, fontWeight: 800, cursor: "pointer" }}>Pay via PayPal ✓</button>
+            </div>
+          </>)}
+      </Mdl>}
+
+      {/* PAY BILLS */}
+      {modal === "paybills" && <Mdl C={C} title={bOk ? "Bill Paid!" : bS === 1 ? "Pay a Bill" : "Confirm Payment"} onClose={closeModal}>
+        {bOk ? <OkScreen C={C} icon="📄" title="Bill Payment Successful!" sub={`${fmt(parseFloat(bD.amount) || 0)} paid to ${bD.biller}.`} onDone={closeModal} />
+          : bS === 1 ? (<>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+              {["Entergy AR", "AT&T", "Comcast", "Water Dept", "Mortgage"].map(b => <div key={b} onClick={() => setBD({ ...bD, biller: b })} style={{ background: bD.biller === b ? C.purple : C.card, color: bD.biller === b ? C.white : C.text, border: `1.5px solid ${bD.biller === b ? C.purple : C.border}`, borderRadius: 18, padding: "5px 10px", fontSize: 10, fontWeight: 700, cursor: "pointer" }}>{b}</div>)}
+            </div>
+            <Field C={C} label="Biller Name" value={bD.biller} onChange={e => setBD({ ...bD, biller: e.target.value })} placeholder="e.g. Con Edison" />
+            <Field C={C} label="Biller Account #" value={bD.acctNum} onChange={e => setBD({ ...bD, acctNum: e.target.value })} placeholder="Your account with biller" />
+            <Field C={C} label="Amount (USD)" value={bD.amount} onChange={e => setBD({ ...bD, amount: e.target.value })} placeholder="0.00" type="number" />
+            <PBtn C={C} onClick={() => { if (bD.biller && bD.amount) setBS(2); }}>Continue →</PBtn>
+          </>) : (<>
+            <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+              <DRow C={C} label="Biller" value={bD.biller} /><DRow C={C} label="Acct #" value={bD.acctNum || "—"} /><DRow C={C} label="Amount" value={fmt(parseFloat(bD.amount) || 0)} hi /><DRow C={C} label="From" value="Checking ••••4821" /><DRow C={C} label="Date" value={todayStr()} last />
+            </div>
+            <div style={{ display: "flex", gap: 9 }}>
+              <button onClick={() => setBS(1)} style={{ flex: 1, background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: 12, cursor: "pointer", fontWeight: 700, color: C.text, fontSize: 13 }}>← Back</button>
+              <div style={{ flex: 2 }}><PBtn C={C} onClick={doBill}>Pay Now ✓</PBtn></div>
+            </div>
+          </>)}
+      </Mdl>}
+
+      {/* DEPOSIT */}
+      {modal === "deposit" && <Mdl C={C} title={dOk ? "Deposited!" : dS === 1 ? "Mobile Deposit" : "Confirm Deposit"} onClose={closeModal}>
+        {dOk ? <OkScreen C={C} icon="📷" title="Deposit Successful!" sub="Funds available next business day." onDone={closeModal} />
+          : dS === 1 ? (<>
+            <div style={{ background: C.card, border: `2px dashed ${C.border}`, borderRadius: 13, padding: 18, textAlign: "center", marginBottom: 12, cursor: "pointer" }}>
+              <div style={{ fontSize: 32, marginBottom: 5 }}>📷</div>
+              <p style={{ margin: 0, fontWeight: 800, color: C.purple }}>Tap to capture check</p>
+              <p style={{ margin: "2px 0 0", fontSize: 11, color: C.textMut }}>Front side first, then back</p>
+            </div>
+            <Sel C={C} label="Deposit To" value={dD.acct} onChange={e => setDD({ ...dD, acct: e.target.value })} options={accts.map(a => ({ value: String(a.id), label: `${a.label} ${a.number}` }))} />
+            <Field C={C} label="Check Amount (USD)" value={dD.amount} onChange={e => setDD({ ...dD, amount: e.target.value })} placeholder="0.00" type="number" />
+            <Field C={C} label="Description (optional)" value={dD.desc} onChange={e => setDD({ ...dD, desc: e.target.value })} placeholder="e.g. paycheck" />
+            <PBtn C={C} onClick={() => { if (dD.amount) setDS(2); }}>Continue →</PBtn>
+          </>) : (<>
+            <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+              <DRow C={C} label="Deposit To" value={accts.find(a => String(a.id) === dD.acct)?.label} /><DRow C={C} label="Amount" value={fmt(parseFloat(dD.amount) || 0)} hi /><DRow C={C} label="Availability" value="Next business day" last />
+            </div>
+            <div style={{ display: "flex", gap: 9 }}>
+              <button onClick={() => setDS(1)} style={{ flex: 1, background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: 12, cursor: "pointer", fontWeight: 700, color: C.text, fontSize: 13 }}>← Back</button>
+              <div style={{ flex: 2 }}><PBtn C={C} onClick={doDeposit}>Confirm Deposit ✓</PBtn></div>
+            </div>
+          </>)}
+      </Mdl>}
+
+      {/* WIRE */}
+      {modal === "wire" && <Mdl C={C} title={wOk ? "Wire Submitted!" : "Wire Transfer"} onClose={closeModal}>
+        {wOk ? <OkScreen C={C} icon="🏦" title="Wire Transfer Submitted!" sub="Status: Pending · Processing 1–3 business days." onDone={closeModal} /> : <>
+          <div style={{ background: dark ? "#1A1500" : "#FFFBEB", border: "1.5px solid #FDE68A", borderRadius: 11, padding: "9px 13px", marginBottom: 13, display: "flex", gap: 8 }}>
+            <span>⚠</span><p style={{ margin: 0, fontSize: 11, color: dark ? "#FDE68A" : "#92400E", fontWeight: 600 }}>Wire transfers are final. Fee: $25 domestic / $45 international.</p>
+          </div>
+          <Field C={C} label="Recipient Full Name" value={wD.name} onChange={e => setWD({ ...wD, name: e.target.value })} placeholder="Full legal name" />
+          <Field C={C} label="Recipient Bank" value={wD.bank} onChange={e => setWD({ ...wD, bank: e.target.value })} placeholder="Bank name" />
+          <Field C={C} label="ABA Routing Number" value={wD.routing} onChange={e => setWD({ ...wD, routing: e.target.value })} placeholder="9-digit routing" />
+          <Field C={C} label="Account Number" value={wD.acct} onChange={e => setWD({ ...wD, acct: e.target.value })} placeholder="Recipient account number" />
+          <Field C={C} label="Amount (USD)" value={wD.amount} onChange={e => setWD({ ...wD, amount: e.target.value })} placeholder="0.00" type="number" />
+          <Field C={C} label="Purpose / Memo" value={wD.memo} onChange={e => setWD({ ...wD, memo: e.target.value })} placeholder="Reason for wire" />
+          <PBtn C={C} onClick={doWire}>Submit Wire →</PBtn>
+        </>}
+      </Mdl>}
+
+      {/* CRYPTO HISTORY */}
+      {modal === "cryptohist" && <Mdl C={C} title="Bitcoin Deposit History" onClose={closeModal}>
+        <div style={{ background: "linear-gradient(135deg,#92400E,#78350F)", borderRadius: 14, padding: "14px 16px", marginBottom: 12, display: "flex", gap: 11, alignItems: "center" }}>
+          <div style={{ fontSize: 28 }}>₿</div>
+          <div><p style={{ margin: 0, fontSize: 10, color: "rgba(255,255,255,0.65)", textTransform: "uppercase", letterSpacing: 0.8, fontWeight: 700 }}>Total Bitcoin Deposits</p><p style={{ margin: "2px 0 0", fontSize: 20, fontWeight: 900, color: C.white }}>{fmt(BTC_TOTAL)}</p><p style={{ margin: "2px 0 0", fontSize: 10, color: "rgba(255,255,255,0.65)" }}>10 transactions · Savings ••••9034</p></div>
+        </div>
+        <p style={{ margin: "0 0 9px", fontSize: 10, color: C.textMut }}>👆 Tap any transaction to view full receipt</p>
+        {BTC.map(tx => <TxRow key={tx.id} C={C} tx={tx} showBal={showBal} onTap={t => { setModal(null); setReceipt(t); }} />)}
+      </Mdl>}
+
+      {/* NOTIFICATIONS */}
+      {modal === "notif" && <Mdl C={C} title="Notifications" onClose={closeModal}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 11 }}>
+          <p style={{ margin: 0, fontSize: 11, color: C.textMut, fontWeight: 600 }}>{notifs.filter(n => !n.read).length} unread</p>
+          <span onClick={() => setNotifs(p => p.map(n => ({ ...n, read: true })))} style={{ fontSize: 11, color: C.purple, cursor: "pointer", fontWeight: 800 }}>Mark all read</span>
+        </div>
+        {notifs.map((n, i) => (
+          <div key={i} onClick={() => setNotifs(p => p.map((x, j) => j === i ? { ...x, read: true } : x))}
+            style={{ display: "flex", gap: 11, background: n.read ? C.card : dark ? "#0D1F3A" : "#EFF6FF", borderRadius: 13, padding: 12, marginBottom: 7, border: `1.5px solid ${n.read ? C.border : dark ? "#1E40AF" : "#93C5FD"}`, cursor: "pointer" }}>
+            <div style={{ fontSize: 19 }}>{n.icon}</div>
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0, fontWeight: 700, fontSize: 12, color: C.text }}>{n.title}</p>
+              <p style={{ margin: "2px 0 3px", fontSize: 11, color: C.textMut }}>{n.sub}</p>
+              <p style={{ margin: 0, fontSize: 10, color: C.purple, fontWeight: 600 }}>{n.time}</p>
+            </div>
+            {!n.read && <div style={{ width: 7, height: 7, borderRadius: "50%", background: C.purple, marginTop: 3, flexShrink: 0 }} />}
+          </div>
+        ))}
+      </Mdl>}
+
+      {/* PERSONAL */}
+      {modal === "personal" && <Mdl C={C} title="Personal Information" onClose={closeModal}>
+        {profSaved && <OkBox C={C} msg="Profile updated successfully!" />}
+        <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 12 }}>
+          <DRow C={C} label="Full Name" value={`${prof.firstName} ${prof.lastName}`} /><DRow C={C} label="DOB" value={prof.dob} /><DRow C={C} label="SSN" value={prof.ssn} /><DRow C={C} label="Member Since" value={prof.memberSince} last />
+        </div>
+        {profEdit ? (<>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9 }}>
+            <Field C={C} label="First Name" value={prof.firstName} onChange={e => setProf({ ...prof, firstName: e.target.value })} placeholder="First" />
+            <Field C={C} label="Last Name" value={prof.lastName} onChange={e => setProf({ ...prof, lastName: e.target.value })} placeholder="Last" />
+          </div>
+          <Field C={C} label="Email" value={prof.email} onChange={e => setProf({ ...prof, email: e.target.value })} placeholder="Email" type="email" />
+          <Field C={C} label="Phone" value={prof.phone} onChange={e => setProf({ ...prof, phone: e.target.value })} placeholder="Phone" />
+          <Field C={C} label="Address" value={prof.address} onChange={e => setProf({ ...prof, address: e.target.value })} placeholder="Street" />
+          <div style={{ display: "flex", gap: 9 }}><OBtn C={C} onClick={() => setProfEdit(false)}>Cancel</OBtn><PBtn C={C} onClick={() => { setProfSaved(true); setProfEdit(false); }}>Save ✓</PBtn></div>
+        </>) : <>
+          <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 12 }}>
+            <DRow C={C} label="Email" value={prof.email} /><DRow C={C} label="Phone" value={prof.phone} /><DRow C={C} label="Address" value={prof.address} /><DRow C={C} label="City / State" value={`${prof.city}, ${prof.state} ${prof.zip}`} last />
+          </div>
+          <PBtn C={C} onClick={() => setProfEdit(true)}>✏ Edit Information</PBtn>
+        </>}
+      </Mdl>}
+
+      {/* SECURITY */}
+      {modal === "security" && <Mdl C={C} title="Security & Privacy" onClose={closeModal}>
+        {secOk ? <OkScreen C={C} icon="🔒" title="Password Updated!" sub="Your new password is now active." onDone={closeModal} /> : <>
+          <h4 style={{ margin: "0 0 11px", fontSize: 13, color: C.textSec, fontWeight: 700 }}>Change Password</h4>
+          <Field C={C} label="Current Password" value={secD.o} onChange={e => setSecD({ ...secD, o: e.target.value })} placeholder="Current" type="password" />
+          <Field C={C} label="New Password" value={secD.n} onChange={e => setSecD({ ...secD, n: e.target.value })} placeholder="New" type="password" />
+          <Field C={C} label="Confirm New Password" value={secD.c} onChange={e => setSecD({ ...secD, c: e.target.value })} placeholder="Confirm" type="password" />
+          {secD.n && secD.c && secD.n !== secD.c && <p style={{ color: C.red, fontSize: 11, margin: "-5px 0 11px", fontWeight: 700 }}>Passwords do not match</p>}
+          <div style={{ marginBottom: 18 }}><PBtn C={C} onClick={() => { if (secD.o && secD.n && secD.n === secD.c) setSecOk(true); }}>Update Password</PBtn></div>
+          <h4 style={{ margin: "0 0 11px", fontSize: 13, color: C.textSec, fontWeight: 700 }}>Security Settings</h4>
+          <Tog C={C} on={bio} onToggle={() => setBio(v => !v)} label="Face ID / Biometric" sub={bio ? "Enabled" : "Disabled"} />
+          <Tog C={C} on={twoFA} onToggle={() => setTwoFA(v => !v)} label="Two-Factor Authentication" sub={twoFA ? "Enabled" : "Disabled"} />
+        </>}
+      </Mdl>}
+
+      {/* STATEMENTS */}
+      {modal === "statements" && <Mdl C={C} title={stmtD ? "Statement Detail" : "Statements"} onClose={closeModal}>
+        {stmtD ? (<>
+          <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 13 }}>
+            <p style={{ margin: "10px 0 7px", fontWeight: 800, fontSize: 14, color: C.text }}>{stmtD.month}</p>
+            <DRow C={C} label="Credits" value={fmt(stmtD.credits)} hi /><DRow C={C} label="Debits" value={fmt(stmtD.debits)} /><DRow C={C} label="Net" value={fmt(stmtD.credits - stmtD.debits)} hi /><DRow C={C} label="Closing Balance" value={fmt(stmtD.closing)} hi last />
+          </div>
+          <div style={{ display: "flex", gap: 9 }}><OBtn C={C} onClick={() => setStmtD(null)}>← Back</OBtn><PBtn C={C} onClick={() => { }}>⬇ Download PDF</PBtn></div>
+        </>) : [{ month: "June 2026", credits: 204750, debits: 776, closing: 237345 }, { month: "May 2026", credits: 68000, debits: 1124, closing: 33371 }, { month: "April 2026", credits: 32600, debits: 988, closing: 23495 }, { month: "March 2026", credits: 21000, debits: 1231, closing: 22014 }, { month: "Feb 2026", credits: 4500, debits: 902, closing: 1245 }].map((s, i) => (
+          <div key={i} onClick={() => setStmtD(s)} style={{ display: "flex", alignItems: "center", gap: 11, background: C.card, borderRadius: 13, padding: 12, marginBottom: 8, border: `1.5px solid ${C.border}`, cursor: "pointer" }}>
+            <div style={{ fontSize: 19 }}>📄</div>
+            <div style={{ flex: 1 }}><p style={{ margin: 0, fontWeight: 700, fontSize: 12, color: C.text }}>{s.month}</p><p style={{ margin: "2px 0 0", fontSize: 10, color: C.textMut }}>Closing: {showBal ? fmt(s.closing) : "••••••"}</p></div>
+            <span style={{ fontSize: 15, color: C.purple }}>›</span>
+          </div>
+        ))}
+      </Mdl>}
+
+      {/* ALERTS */}
+      {modal === "alerts" && <Mdl C={C} title="Alerts & Notifications" onClose={closeModal}>
+        <Tog C={C} on={alerts.txn} onToggle={() => setAlerts(a => ({ ...a, txn: !a.txn }))} label="Transaction Alerts" sub="Every transaction" />
+        <Tog C={C} on={alerts.bal} onToggle={() => setAlerts(a => ({ ...a, bal: !a.bal }))} label="Low Balance Alert" sub="Below $500" />
+        <Tog C={C} on={alerts.login} onToggle={() => setAlerts(a => ({ ...a, login: !a.login }))} label="Login Alerts" sub="New device sign-ins" />
+        <Tog C={C} on={alerts.stmt} onToggle={() => setAlerts(a => ({ ...a, stmt: !a.stmt }))} label="Statement Ready" sub="Monthly statements" />
+        <Tog C={C} on={alerts.promo} onToggle={() => setAlerts(a => ({ ...a, promo: !a.promo }))} label="Promotional Offers" sub="Special offers" />
+        <PBtn C={C} onClick={closeModal}>Save Preferences ✓</PBtn>
+      </Mdl>}
+
+      {/* DETAILS */}
+      {modal === "details" && <Mdl C={C} title="Account Details" onClose={closeModal}>
+        <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 12 }}>
+          <DRow C={C} label="Account Holder" value={prof.fullName} /><DRow C={C} label="Type" value="Citizen Checking" /><DRow C={C} label="Account #" value="••••4821" /><DRow C={C} label="Routing #" value={prof.routing} hi /><DRow C={C} label="Branch" value={prof.branch} /><DRow C={C} label="Status" value="✅ Active" last />
+        </div>
+        <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 12 }}>
+          <p style={{ margin: "10px 0 7px", fontWeight: 800, fontSize: 13, color: C.text }}>Savings Account</p>
+          <DRow C={C} label="Account #" value="••••9034" /><DRow C={C} label="Routing #" value={prof.routing} hi /><DRow C={C} label="APY" value="4.75%" hi /><DRow C={C} label="Balance" value={showBal ? fmt(37500 + BTC_TOTAL) : "••••••"} last />
+        </div>
+        <PBtn C={C} onClick={closeModal}>Close</PBtn>
+      </Mdl>}
+
+      {/* SCHEDULED */}
+      {modal === "schedpay" && <Mdl C={C} title="Scheduled Payments" onClose={closeModal}>
+        <p style={{ margin: "0 0 11px", fontSize: 12, color: C.textMut, fontWeight: 600 }}>{sched.length} upcoming payments</p>
+        {sched.length === 0 && <div style={{ textAlign: "center", padding: "28px 0", color: C.textMut }}>No scheduled payments</div>}
+        {sched.map((p, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 11, background: C.card, borderRadius: 13, padding: 12, marginBottom: 8, border: `1.5px solid ${C.border}` }}>
+            <div style={{ fontSize: 19 }}>{p.icon}</div>
+            <div style={{ flex: 1 }}><p style={{ margin: 0, fontWeight: 700, fontSize: 12, color: C.text }}>{p.name}</p><p style={{ margin: "2px 0 0", fontSize: 10, color: C.textMut }}>Due {p.date}</p></div>
+            <div style={{ textAlign: "right" }}>
+              <p style={{ margin: "0 0 3px", fontWeight: 900, fontSize: 12, color: C.red }}>-{fmt(p.amt)}</p>
+              <span onClick={() => setSched(s => s.filter((_, j) => j !== i))} style={{ fontSize: 10, color: C.red, cursor: "pointer", fontWeight: 700 }}>Cancel</span>
+            </div>
+          </div>
+        ))}
+        <PBtn C={C} onClick={() => setModal("paybills")}>+ Schedule New Payment</PBtn>
+      </Mdl>}
+
+      {/* PAYMENT HISTORY */}
+      {modal === "payhist" && <Mdl C={C} title="Payment History" onClose={closeModal}>
+        <p style={{ margin: "0 0 9px", fontSize: 10, color: C.textMut, fontWeight: 600 }}>👆 Tap any transaction for full receipt · {txns.length} total</p>
+        {txns.map(tx => <TxRow key={tx.id} C={C} tx={tx} showBal={showBal} onTap={t => { setModal(null); setReceipt(t); }} />)}
+      </Mdl>}
+
+      {/* OPEN ACCOUNT */}
+      {modal === "openacct" && <Mdl C={C} title={oOk ? "Account Opened!" : oS === 1 ? "Open a New Account" : "Fund Your Account"} onClose={closeModal}>
+        {oOk ? <OkScreen C={C} icon="🏦" title="New Account Opened!" sub="Your new account is active and ready." onDone={closeModal} />
+          : oS === 1 ? (<>
+            {[{ t: "checking", i: "💳", n: "Citizen Checking", d: "No monthly fees with direct deposit", b: "Most Popular" }, { t: "savings", i: "🏦", n: "High-Yield Savings", d: "4.75% APY — grow your money", b: "Best Rate" }, { t: "cd", i: "📈", n: "Certificate of Deposit", d: "5.10% APY — 12 months lock-in" }, { t: "money", i: "💰", n: "Money Market", d: "Higher rates with easy access" }].map(a => (
+              <div key={a.t} onClick={() => setOD({ ...oD, type: a.t })} style={{ background: oD.type === a.t ? `${C.purple}18` : C.card, border: `2px solid ${oD.type === a.t ? C.purple : C.border}`, borderRadius: 13, padding: 13, marginBottom: 8, cursor: "pointer" }}>
+                <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                  <div style={{ fontSize: 20 }}>{a.i}</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: "flex", gap: 7, alignItems: "center", marginBottom: 2 }}><p style={{ margin: 0, fontWeight: 800, fontSize: 12, color: C.text }}>{a.n}</p>{a.b && <Bdg C={C}>{a.b}</Bdg>}</div>
+                    <p style={{ margin: 0, fontSize: 11, color: C.textMut }}>{a.d}</p>
+                  </div>
+                  {oD.type === a.t && <span style={{ color: C.purple, fontSize: 15, fontWeight: 900 }}>✓</span>}
+                </div>
+              </div>
+            ))}
+            <PBtn C={C} onClick={() => { if (oD.type) setOS(2); }}>Continue →</PBtn>
+          </>) : (<>
+            <Field C={C} label="Initial Deposit (USD)" value={oD.fund} onChange={e => setOD({ ...oD, fund: e.target.value })} placeholder="500.00" type="number" />
+            <div style={{ background: C.card, borderRadius: 13, padding: "4px 13px", border: `1.5px solid ${C.border}`, marginBottom: 12 }}>
+              <DRow C={C} label="Account Type" value={oD.type} /><DRow C={C} label="Initial Deposit" value={fmt(parseFloat(oD.fund) || 0)} hi /><DRow C={C} label="Funded From" value="Checking ••••4821" last />
+            </div>
+            <div style={{ display: "flex", gap: 9 }}>
+              <OBtn C={C} onClick={() => setOS(1)}>← Back</OBtn>
+              <PBtn C={C} onClick={() => {
+                const amt = parseFloat(oD.fund) || 0;
+                const lbl = oD.type === "checking" ? "Checking 2" : oD.type === "savings" ? "Savings 2" : "CD Account";
+                setAccts(p => [...p, { id: Date.now(), label: lbl, number: "••••" + Math.floor(1000 + Math.random() * 9000), balance: amt, color: ["#0F766E", "#134E4A"], apy: oD.type === "cd" ? "5.10%" : oD.type === "savings" ? "4.75%" : null }]);
+                if (amt > 0) setAccts(p => p.map(a => a.id === 1 ? { ...a, balance: a.balance - amt } : a));
+                setOOk(true);
+              }}>Open Account ✓</PBtn>
+            </div>
+          </>)}
+      </Mdl>}
+
+      {/* SUPPORT */}
+      {modal === "support" && <Mdl C={C} title="Contact Support" onClose={closeModal}>
+        {suppOk ? <OkScreen C={C} icon="📞" title="Message Sent!" sub="Our team responds within 24 hours." onDone={closeModal} /> : <>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 9, marginBottom: 15 }}>
+            {[{ i: "📞", l: "Call Us", s: "1-800-922-9999" }, { i: "💬", l: "Live Chat", s: "24/7 available" }, { i: "🏦", l: "Branch", s: "Little Rock, AR" }, { i: "📧", l: "Email", s: "support@citizenbank.com" }].map(item => (
+              <div key={item.l} style={{ background: C.card, borderRadius: 12, padding: 12, textAlign: "center", cursor: "pointer", border: `1.5px solid ${C.border}` }}>
+                <div style={{ fontSize: 20, marginBottom: 4 }}>{item.i}</div>
+                <p style={{ margin: 0, fontWeight: 800, fontSize: 11, color: C.text }}>{item.l}</p>
+                <p style={{ margin: "2px 0 0", fontSize: 9, color: C.textMut }}>{item.s}</p>
+              </div>
+            ))}
+          </div>
+          <Lbl C={C}>Send us a message</Lbl>
+          <textarea value={suppMsg} onChange={e => setSuppMsg(e.target.value)} placeholder="Describe your issue…"
+            style={{ width: "100%", background: C.card, border: `1.5px solid ${C.border}`, borderRadius: 12, padding: "11px 13px", color: C.text, fontSize: 13, boxSizing: "border-box", outline: "none", height: 95, resize: "none", marginBottom: 12 }} />
+          <PBtn C={C} onClick={() => { if (suppMsg.trim()) setSuppOk(true); }}>Send Message →</PBtn>
+        </>}
+      </Mdl>}
+
+      {/* SETTINGS */}
+      {modal === "settings" && <Mdl C={C} title="App Settings" onClose={closeModal}>
+        <Sel C={C} label="Language" value={"English"} onChange={() => { }} options={["English", "Spanish", "French", "Haitian Creole"]} />
+        <div style={{ background: C.card, borderRadius: 12, padding: 13, marginBottom: 11, border: `1.5px solid ${C.border}` }}>
+          <p style={{ margin: "0 0 3px", fontSize: 12, fontWeight: 800, color: C.text }}>App Theme</p>
+          <p style={{ margin: "0 0 9px", fontSize: 10, color: C.textMut }}>Currently: {dark ? "Dark Mode 🌙" : "Light Mode ☀"}</p>
+          <PBtn C={C} onClick={() => setDark(v => !v)} col={dark ? "linear-gradient(135deg,#F59E0B,#B45309)" : undefined}>{dark ? "☀ Switch to Light Mode" : "🌙 Switch to Dark Mode"}</PBtn>
+        </div>
+        <Tog C={C} on={true} onToggle={() => { }} label="Paperless Statements" sub="Receive statements by email only" />
+        <Tog C={C} on={true} onToggle={() => { }} label="Face ID Login" sub="Biometric sign-in" />
+        <PBtn C={C} onClick={closeModal}>Save Settings ✓</PBtn>
+      </Mdl>}
+
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
